@@ -1,47 +1,40 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../services/auth_service.dart';
+import '../services/session.dart';
 import '../theme/app_theme.dart';
+import '../widgets/app_screen.dart';
 import '../widgets/app_text.dart';
 import '../widgets/primary_button.dart';
 
-/// Pengganti sementara untuk layar yang belum dipindahkan. Dihapus setelah semua layar selesai.
-class PendingScreen extends StatelessWidget {
-  const PendingScreen({super.key, required this.title, this.links = const {}});
+/// Pengganti sementara untuk layar yang belum dibuat. Dihapus setelah semua layar selesai.
+class PendingScreen extends ConsumerWidget {
+  const PendingScreen({super.key, required this.title});
 
   final String title;
 
-  /// Tulisan tombol → alamat tujuan.
-  final Map<String, String> links;
-
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: maxContentWidth),
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(AppSpacing.four),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: AppSpacing.three,
-                children: [
-                  Image.asset('assets/images/mascot/wait.png', height: 160),
-                  AppText(title, variant: AppTextVariant.title, textAlign: TextAlign.center),
-                  const AppText(
-                    'Layar ini sedang dipindahkan ke Flutter.',
-                    textAlign: TextAlign.center,
-                    color: AppColors.textSecondary,
-                  ),
-                  for (final MapEntry(key: label, value: path) in links.entries)
-                    PrimaryButton(title: label, onPressed: () => context.go(path)),
-                ],
-              ),
-            ),
-          ),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final session = ref.watch(sessionProvider);
+    return AppScreen(
+      header: context.canPop() ? ScreenHeader(title: title) : null,
+      children: [
+        const SizedBox(height: 80),
+        Image.asset('assets/images/mascot/wait.png', height: 160),
+        AppText(title, variant: AppTextVariant.title, textAlign: TextAlign.center),
+        AppText(
+          'Halo, ${session?.nickname ?? ''}! Layar ini sedang disiapkan.',
+          textAlign: TextAlign.center,
+          color: AppColors.textSecondary,
         ),
-      ),
+        PrimaryButton(
+          title: 'Keluar',
+          color: AppColors.red,
+          onPressed: () => ref.read(authProvider).signOut(),
+        ),
+      ],
     );
   }
 }

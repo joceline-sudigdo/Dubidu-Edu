@@ -105,6 +105,10 @@ ThemeData buildAppTheme() {
       );
 
   return ThemeData(
+    datePickerTheme: const DatePickerThemeData(
+      backgroundColor: Colors.white,
+      surfaceTintColor: Colors.transparent,
+    ),
     colorScheme: scheme,
     scaffoldBackgroundColor: AppColors.background,
     fontFamily: 'Lato',

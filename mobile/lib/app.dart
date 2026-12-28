@@ -1,24 +1,14 @@
-import 'package:go_router/go_router.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'router/app_router.dart';
 import 'theme/app_theme.dart';
 
-class DubiduApp extends StatefulWidget {
-  const DubiduApp({super.key, this.router});
-
-  /// Hanya diisi saat pengujian.
-  final GoRouter? router;
+class DubiduApp extends ConsumerWidget {
+  const DubiduApp({super.key});
 
   @override
-  State<DubiduApp> createState() => _DubiduAppState();
-}
-
-class _DubiduAppState extends State<DubiduApp> {
-  late final _router = widget.router ?? createRouter();
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return MaterialApp.router(
       title: 'Dubidu',
       debugShowCheckedModeBanner: false,
@@ -26,7 +16,7 @@ class _DubiduAppState extends State<DubiduApp> {
       locale: const Locale('id'),
       supportedLocales: const [Locale('id')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      routerConfig: _router,
+      routerConfig: ref.watch(routerProvider),
     );
   }
 }

@@ -1,38 +1,25 @@
-import 'package:dubidu/app.dart';
-import 'package:dubidu/router/app_router.dart';
+import 'package:dubidu/router/role_tabs.dart';
+import 'package:dubidu/screens/auth/login_screen.dart';
 import 'package:dubidu/screens/pending_screen.dart';
+import 'package:dubidu/services/session.dart';
 import 'package:dubidu/widgets/primary_button.dart';
 import 'package:dubidu/widgets/role_tab_bar.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
-import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
-Future<void> pumpApp(
-  WidgetTester tester,
-  String location, {
-  Size size = const Size(390, 844),
-}) async {
-  tester.view.physicalSize = size;
-  tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.reset);
-  await tester.pumpWidget(DubiduApp(router: createRouter(initialLocation: location)));
-  await tester.pump();
-}
+import 'helpers.dart';
 
 /// Judul halaman onboarding yang sedang tampil (teks lain hanya dipakai untuk mengukur tinggi).
 Finder slideTitle(String text) =>
     find.descendant(of: find.byType(AnimatedSwitcher), matching: find.text(text));
 
 void main() {
-  setUp(() {
-    SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.empty();
-  });
+  useMemoryStorage();
 
   testWidgets('pertama kali dibuka: splash → onboarding → masuk, lalu tidak muncul lagi', (
     tester,
   ) async {
-    await pumpApp(tester, '/');
+    await TestApp().pump(tester, '/');
     await tester.pumpAndSettle();
     expect(slideTitle('Temukan Pendamping yang Tepat'), findsOneWidget);
 
@@ -48,16 +35,16 @@ void main() {
 
     await tester.tap(find.text('Mulai'));
     await tester.pumpAndSettle();
-    expect(find.text('Masuk'), findsOneWidget);
+    expect(find.byType(LoginScreen), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox());
-    await pumpApp(tester, '/');
+    await TestApp().pump(tester, '/');
     await tester.pumpAndSettle();
-    expect(find.text('Masuk'), findsOneWidget);
+    expect(find.byType(LoginScreen), findsOneWidget);
   });
 
   testWidgets('onboarding bisa digeser dua arah dan dilewati', (tester) async {
-    await pumpApp(tester, '/onboarding');
+    await TestApp().pump(tester, '/onboarding');
     await tester.fling(find.byType(Scaffold), const Offset(-200, 0), 800);
     await tester.pumpAndSettle();
     expect(slideTitle('Terverifikasi & Terpercaya'), findsOneWidget);
@@ -68,24 +55,25 @@ void main() {
 
     await tester.tap(find.text('Lewati'));
     await tester.pumpAndSettle();
-    expect(find.text('Masuk'), findsOneWidget);
+    expect(find.byType(LoginScreen), findsOneWidget);
   });
 
   for (final scale in [1.0, 1.5]) {
     testWidgets('onboarding muat di HP kecil dengan huruf ${scale}x', (tester) async {
       tester.platformDispatcher.textScaleFactorTestValue = scale;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-      await pumpApp(tester, '/onboarding', size: const Size(320, 568));
+      await TestApp().pump(tester, '/onboarding', size: const Size(320, 568));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       expect(find.text('Lanjut'), findsOneWidget);
     });
   }
 
-  for (final role in RoleTabs.values) {
+  for (final role in UserRole.values) {
     testWidgets('semua tab ${role.name} terbuka', (tester) async {
-      await pumpApp(tester, role.home, size: const Size(320, 640));
-      for (final tab in role.tabs) {
+      final app = TestApp()..signInAs(role);
+      await app.pump(tester, role.tabs.home, size: const Size(320, 640));
+      for (final tab in role.tabs.tabs) {
         await tester.tap(
           find.descendant(of: find.byType(RoleTabBar), matching: find.text(tab.label)),
         );

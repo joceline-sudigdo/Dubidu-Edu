@@ -1,79 +1,136 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../models/registration.dart';
+import '../screens/auth/child_data_screen.dart';
+import '../screens/auth/child_needs_screen.dart';
+import '../screens/auth/identity_screen.dart';
+import '../screens/auth/login_screen.dart';
+import '../screens/auth/register_screen.dart';
+import '../screens/auth/reset_password_screen.dart';
+import '../screens/auth/teacher_agreement_screen.dart';
+import '../screens/auth/teacher_education_screen.dart';
+import '../screens/auth/teacher_experience_screen.dart';
+import '../screens/auth/teacher_terms_screen.dart';
+import '../screens/legal/legal_screen.dart';
 import '../screens/onboarding/onboarding_screen.dart';
 import '../screens/pending_screen.dart';
 import '../screens/splash/splash_screen.dart';
 import '../services/onboarding_storage.dart';
+import '../services/session.dart';
 import '../widgets/role_tab_bar.dart';
+import 'role_tabs.dart';
 
-/// Tab tiap peran. Alamatnya `<awalan>/<nama tab>`, misalnya `/teacher/jadwal`.
-enum RoleTabs {
-  parent('', [AppTab.beranda, AppTab.chat, AppTab.jadwal, AppTab.riwayat, AppTab.komunitas]),
-  teacher('/teacher', [
-    AppTab.beranda,
-    AppTab.chat,
-    AppTab.jadwal,
-    AppTab.riwayat,
-    AppTab.komunitas,
-  ]),
-  psychologist('/psikolog', [
-    AppTab.beranda,
-    AppTab.chat,
-    AppTab.verifikasi,
-    AppTab.jadwal,
-    AppTab.komunitas,
-  ]);
+/// Diganti di pengujian. Di web alamat di browser yang dipakai.
+final initialLocationProvider = Provider((ref) => '/');
 
-  const RoleTabs(this.prefix, this.tabs);
+final routerProvider = Provider<GoRouter>((ref) {
+  // sesi berubah (masuk, keluar, token habis) → aturan akses diperiksa lagi
+  final sessionChanged = ValueNotifier(0);
+  ref
+    ..listen(sessionProvider.select((session) => session?.role), (_, _) => sessionChanged.value++)
+    ..onDispose(sessionChanged.dispose);
 
-  final String prefix;
-  final List<AppTab> tabs;
+  final router = GoRouter(
+    initialLocation: ref.watch(initialLocationProvider),
+    refreshListenable: sessionChanged,
+    redirect: (context, state) => _guard(
+      state.matchedLocation,
+      ref.read(sessionProvider)?.role,
+      hasAccountForm: ref.read(registrationProvider).hasAccount,
+    ),
+    routes: [
+      GoRoute(
+        path: '/',
+        pageBuilder: (context, state) => NoTransitionPage(
+          child: SplashScreen(
+            onFinish: () async {
+              final role = ref.read(sessionProvider)?.role;
+              final next = role != null
+                  ? role.tabs.home
+                  : await hasSeenOnboarding()
+                  ? '/login'
+                  : '/onboarding';
+              if (context.mounted) context.go(next);
+            },
+          ),
+        ),
+      ),
+      GoRoute(
+        path: '/onboarding',
+        pageBuilder: (context, state) => _fade(
+          OnboardingScreen(
+            onFinish: () async {
+              await markOnboardingSeen();
+              if (context.mounted) context.go('/login');
+            },
+          ),
+        ),
+      ),
+      GoRoute(path: '/login', pageBuilder: (context, state) => _fade(const LoginScreen())),
+      GoRoute(path: '/lupa-sandi', builder: (context, state) => const ResetPasswordScreen()),
+      GoRoute(path: '/register', builder: (context, state) => const RegisterScreen()),
+      GoRoute(
+        path: '/parent/identity',
+        builder: (context, state) =>
+            IdentityScreen(teacher: state.uri.queryParameters['role'] == 'teacher'),
+      ),
+      GoRoute(path: '/parent/child-data', builder: (context, state) => const ChildDataScreen()),
+      GoRoute(path: '/parent/child-needs', builder: (context, state) => const ChildNeedsScreen()),
+      GoRoute(
+        path: '/daftar-teacher/syarat',
+        builder: (context, state) => const TeacherTermsScreen(),
+      ),
+      GoRoute(
+        path: '/daftar-teacher/pendidikan',
+        builder: (context, state) => const TeacherEducationScreen(),
+      ),
+      GoRoute(
+        path: '/daftar-teacher/pengalaman',
+        builder: (context, state) => const TeacherExperienceScreen(),
+      ),
+      GoRoute(
+        path: '/daftar-teacher/persetujuan',
+        builder: (context, state) => const TeacherAgreementScreen(),
+      ),
+      GoRoute(
+        path: '/legal/:type',
+        builder: (context, state) => LegalScreen(
+          type: LegalType.values.asNameMap()[state.pathParameters['type']] ?? LegalType.terms,
+        ),
+      ),
+      GoRoute(
+        path: '/konsultasi',
+        builder: (context, state) => const PendingScreen(title: 'Konsultasi Psikolog'),
+      ),
+      for (final role in RoleTabs.values) _tabs(role),
+    ],
+  );
+  ref.onDispose(router.dispose);
+  return router;
+});
 
-  String get home => '$prefix/beranda';
+/// Alamat pengganti kalau halaman tidak boleh dibuka, atau `null` kalau boleh.
+String? _guard(String path, UserRole? role, {required bool hasAccountForm}) {
+  // langkah pendaftaran butuh data akun dari layar daftar (hilang kalau web dimuat ulang)
+  if (path.startsWith('/parent/') || path.startsWith('/daftar-teacher/')) {
+    return hasAccountForm ? null : '/register';
+  }
+  const open = {'/', '/onboarding', '/login', '/lupa-sandi', '/register'};
+  if (open.contains(path) || path.startsWith('/legal/')) return null;
+  if (role == null) return '/login';
+
+  // tab milik peran lain → beranda peran sendiri
+  final owner = path.startsWith('/teacher/')
+      ? RoleTabs.teacher
+      : path.startsWith('/psikolog/')
+      ? RoleTabs.psychologist
+      : RoleTabs.parent.paths.contains(path)
+      ? RoleTabs.parent
+      : null;
+  return owner == null || owner == role.tabs ? null : role.tabs.home;
 }
-
-GoRouter createRouter({String initialLocation = '/'}) => GoRouter(
-  initialLocation: initialLocation,
-  routes: [
-    GoRoute(
-      path: '/',
-      pageBuilder: (context, state) => NoTransitionPage(
-        child: SplashScreen(
-          onFinish: () async {
-            final seen = await hasSeenOnboarding();
-            if (context.mounted) context.go(seen ? '/login' : '/onboarding');
-          },
-        ),
-      ),
-    ),
-    GoRoute(
-      path: '/onboarding',
-      pageBuilder: (context, state) => _fade(
-        OnboardingScreen(
-          onFinish: () async {
-            await markOnboardingSeen();
-            if (context.mounted) context.go('/login');
-          },
-        ),
-      ),
-    ),
-    GoRoute(
-      path: '/login',
-      pageBuilder: (context, state) => _fade(
-        PendingScreen(
-          title: 'Masuk',
-          links: {
-            'Lihat tab orang tua': RoleTabs.parent.home,
-            'Lihat tab shadow teacher': RoleTabs.teacher.home,
-            'Lihat tab psikolog': RoleTabs.psychologist.home,
-          },
-        ),
-      ),
-    ),
-    for (final role in RoleTabs.values) _tabs(role),
-  ],
-);
 
 StatefulShellRoute _tabs(RoleTabs role) => StatefulShellRoute.indexedStack(
   pageBuilder: (context, state, shell) => _fade(

@@ -413,4 +413,11 @@ abstract final class Mci {
   static const wallet = IconData(0xf0584, fontFamily: _family);
   static const walletOutline = IconData(0xf0bdd, fontFamily: _family);
   static const wrap = IconData(0xf05b6, fontFamily: _family);
+  static const arrowDownLeft = IconData(0xf17a1, fontFamily: _family);
+  static const arrowUpRight = IconData(0xf17bf, fontFamily: _family);
+  static const genderFemale = IconData(0xf029c, fontFamily: _family);
+  static const genderMale = IconData(0xf029d, fontFamily: _family);
+  static const phoneOff = IconData(0xf0def, fontFamily: _family);
+  static const trendingDown = IconData(0xf0533, fontFamily: _family);
+  static const videoOff = IconData(0xf0568, fontFamily: _family);
 }
