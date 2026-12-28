@@ -2,7 +2,9 @@ import 'package:dubidu/router/role_tabs.dart';
 import 'package:dubidu/screens/auth/login_screen.dart';
 import 'package:dubidu/screens/chat/chat_list_screen.dart';
 import 'package:dubidu/screens/community/community_screen.dart';
+import 'package:dubidu/screens/parent/history_screen.dart';
 import 'package:dubidu/screens/parent/home_screen.dart';
+import 'package:dubidu/screens/parent/report_calendar.dart';
 import 'package:dubidu/screens/pending_screen.dart';
 import 'package:dubidu/services/session.dart';
 import 'package:dubidu/widgets/primary_button.dart';
@@ -91,6 +93,14 @@ void main() {
         }
         if (tab == AppTab.komunitas) {
           expect(find.byType(CommunityScreen), findsOneWidget);
+          continue;
+        }
+        if (role == UserRole.parent && tab == AppTab.jadwal) {
+          expect(find.byType(ReportCalendarScreen), findsOneWidget);
+          continue;
+        }
+        if (role == UserRole.parent && tab == AppTab.riwayat) {
+          expect(find.byType(ParentHistoryScreen), findsOneWidget);
           continue;
         }
         final screen = tester.widget<PendingScreen>(find.byType(PendingScreen));

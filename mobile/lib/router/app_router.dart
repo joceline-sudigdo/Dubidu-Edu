@@ -18,12 +18,18 @@ import '../screens/chat/chat_room_screen.dart';
 import '../screens/community/community_screen.dart';
 import '../screens/community/post_screen.dart';
 import '../screens/community/saved_posts_screen.dart';
+import '../screens/contract/contract_screen.dart';
 import '../screens/doobie/doobie_screen.dart';
 import '../screens/legal/legal_screen.dart';
 import '../screens/onboarding/onboarding_screen.dart';
 import '../screens/parent/compare_teachers_screen.dart';
 import '../screens/parent/find_teacher_screen.dart';
+import '../screens/parent/growth_timeline_screen.dart';
+import '../screens/parent/history_screen.dart';
 import '../screens/parent/home_screen.dart';
+import '../screens/parent/report_calendar.dart';
+import '../screens/parent/report_card_screen.dart';
+import '../screens/parent/review_screen.dart';
 import '../screens/parent/teacher_profile_screen.dart';
 import '../screens/pending_screen.dart';
 import '../screens/splash/splash_screen.dart';
@@ -153,11 +159,35 @@ final routerProvider = Provider<GoRouter>((ref) {
           },
         ),
       ),
+      GoRoute(
+        path: '/kontrak/:id',
+        builder: (context, state) => ContractScreen(id: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/report-card',
+        builder: (context, state) =>
+            const ReportCalendarScreen(header: ScreenHeader(title: 'Report Card')),
+      ),
+      GoRoute(
+        path: '/report-card/:id',
+        builder: (context, state) => ReportCardScreen(id: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/growth-timeline',
+        builder: (context, state) =>
+            GrowthTimelineScreen(childId: state.uri.queryParameters['anak']),
+      ),
+      GoRoute(
+        path: '/beri-ulasan',
+        builder: (context, state) => ReviewScreen(reportId: state.uri.queryParameters['laporan']),
+      ),
       // layar yang menyusul
       for (final (path, title) in const [
         ('/konsultasi', 'Konsultasi Psikolog'),
         ('/observasi/:id', 'Laporan Observasi'),
         ('/teacher/cari-anak', 'Cari Anak'),
+        ('/teacher/anak/:id', 'Profil Anak'),
+        ('/teacher/laporan', 'Report Card'),
         ('/notifikasi', 'Notifikasi'),
         ('/profil', 'Profil'),
         ('/plus', 'Dubidu Plus'),
@@ -196,7 +226,15 @@ String? _guard(String path, UserRole? role, {required bool hasAccountForm}) {
 }
 
 /// Awalan alamat halaman khusus orang tua, selain tabnya.
-const _parentOnly = ['/cari-teacher', '/profil-teacher/', '/bandingkan-teacher', '/tambah-anak'];
+const _parentOnly = [
+  '/cari-teacher',
+  '/profil-teacher/',
+  '/bandingkan-teacher',
+  '/tambah-anak',
+  '/report-card',
+  '/growth-timeline',
+  '/beri-ulasan',
+];
 
 StatefulShellRoute _tabs(RoleTabs role) => StatefulShellRoute.indexedStack(
   pageBuilder: (context, state, shell) => _fade(_TabShell(role: role, shell: shell)),
@@ -208,6 +246,10 @@ StatefulShellRoute _tabs(RoleTabs role) => StatefulShellRoute.indexedStack(
             path: '${role.prefix}/${tab.name}',
             builder: (context, state) => switch (tab) {
               AppTab.beranda when role == RoleTabs.parent => const ParentHomeScreen(),
+              AppTab.jadwal when role == RoleTabs.parent => const ReportCalendarScreen(
+                title: 'Jadwal',
+              ),
+              AppTab.riwayat when role == RoleTabs.parent => const ParentHistoryScreen(),
               AppTab.chat => const ChatListScreen(),
               AppTab.komunitas => const CommunityScreen(),
               _ => PendingScreen(title: tab.label),

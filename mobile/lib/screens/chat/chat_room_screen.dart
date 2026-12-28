@@ -9,6 +9,7 @@ import '../../models/tone.dart';
 import '../../services/api_errors.dart';
 import '../../services/chat.dart';
 import '../../services/content_reports.dart';
+import '../../services/engagements.dart';
 import '../../services/session.dart';
 import '../../theme/app_icons.dart';
 import '../../theme/app_theme.dart';
@@ -38,7 +39,7 @@ const _rescheduleSlots = [
   'Sabtu, 09:00 - 12:00',
 ];
 
-enum _MenuAction { profile, mute, report, clear }
+enum _MenuAction { profile, contract, mute, report, clear }
 
 enum _Attachment { schedule, photo }
 
@@ -144,12 +145,24 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
   }
 
   Future<void> _openMenu(ChatThread thread, UserRole? role) async {
+    final contractId = ref
+        .read(engagementsProvider)
+        .value
+        ?.where((engagement) => engagement.chatId == thread.id)
+        .firstOrNull
+        ?.id;
     final action = await showOptions(
       context,
       title: thread.name,
       options: [
         if (role == UserRole.parent)
           const SheetOption(value: _MenuAction.profile, label: 'Lihat profil', icon: Feather.user),
+        if (contractId != null)
+          const SheetOption(
+            value: _MenuAction.contract,
+            label: 'Detail kontrak',
+            icon: Feather.fileText,
+          ),
         SheetOption(
           value: _MenuAction.mute,
           label: thread.muted ? 'Aktifkan notifikasi' : 'Bisukan notifikasi',
@@ -175,6 +188,8 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
         await context.push(
           thread.withPsychologist ? '/konsultasi' : '/profil-teacher/${thread.partnerId}',
         );
+      case _MenuAction.contract:
+        await context.push('/kontrak/$contractId');
       case _MenuAction.mute:
         await _toggleMute(thread);
       case _MenuAction.report:
@@ -260,6 +275,8 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
     }
 
     final role = ref.watch(sessionProvider.select((session) => session?.role));
+    // dipakai menu "Detail kontrak"
+    if (role != UserRole.psychologist) ref.watch(engagementsProvider);
     return ChatLayout(
       controller: _scroll,
       spacing: 14,

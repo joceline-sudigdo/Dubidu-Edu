@@ -5,18 +5,24 @@ import '../theme/app_theme.dart';
 import 'app_text.dart';
 
 /// Buka gambar layar penuh; bisa dicubit untuk memperbesar dan digeser kalau lebih dari satu.
-Future<void> showImages(BuildContext context, List<ImageProvider> images, {int index = 0}) =>
-    showGeneralDialog<void>(
-      context: context,
-      barrierColor: const Color(0xF50A121E),
-      pageBuilder: (context, _, _) => _ImageViewer(images: images, initialIndex: index),
-    );
+Future<void> showImages(
+  BuildContext context,
+  List<ImageProvider> images, {
+  int index = 0,
+  List<String>? captions,
+}) => showGeneralDialog<void>(
+  context: context,
+  barrierColor: const Color(0xF50A121E),
+  pageBuilder: (context, _, _) =>
+      _ImageViewer(images: images, initialIndex: index, captions: captions),
+);
 
 class _ImageViewer extends StatefulWidget {
-  const _ImageViewer({required this.images, required this.initialIndex});
+  const _ImageViewer({required this.images, required this.initialIndex, this.captions});
 
   final List<ImageProvider> images;
   final int initialIndex;
+  final List<String>? captions;
 
   @override
   State<_ImageViewer> createState() => _ImageViewerState();
@@ -46,7 +52,14 @@ class _ImageViewerState extends State<_ImageViewer> {
                 InteractiveViewer(
                   maxScale: 3,
                   child: Center(
-                    child: Image(image: image, fit: BoxFit.contain),
+                    child: Image(
+                      image: image,
+                      fit: BoxFit.contain,
+                      errorBuilder: (_, _, _) => AppText(
+                        'Foto belum bisa dimuat.',
+                        style: AppFonts.body(15, color: Colors.white),
+                      ),
+                    ),
                   ),
                 ),
             ],
@@ -72,6 +85,19 @@ class _ImageViewerState extends State<_ImageViewer> {
               ),
             ),
           ),
+          if (widget.captions case final captions?)
+            Positioned(
+              left: 24,
+              right: 24,
+              bottom: 24,
+              child: SafeArea(
+                child: AppText(
+                  captions[_page],
+                  textAlign: TextAlign.center,
+                  style: AppFonts.bodyBold(15, height: 22, color: Colors.white),
+                ),
+              ),
+            ),
         ],
       ),
     );

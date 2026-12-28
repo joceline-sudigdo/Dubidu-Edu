@@ -17,6 +17,9 @@ enum Tone {
 
   const Tone(this.background, this.foreground, this.solid, this.edge);
 
+  /// Nama warna dari server.
+  static Tone fromJson(Object? json) => values.asNameMap()[json] ?? gray;
+
   final Color background;
   final Color foreground;
   final Color solid;

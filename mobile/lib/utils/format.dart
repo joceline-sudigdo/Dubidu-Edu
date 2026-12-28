@@ -41,6 +41,18 @@ String monthName(DateTime date) => _months[date.month - 1];
 /// "10 Agustus 2026"
 String formatDate(DateTime date) => '${date.day} ${monthName(date)} ${date.year}';
 
+/// "10 Agu 2026"
+String formatShortDate(DateTime date) => '${formatDayMonth(date)} ${date.year}';
+
+/// "10 Agu"
+String formatDayMonth(DateTime date) => '${date.day} ${monthName(date).substring(0, 3)}';
+
+/// "Senin, 10 Agustus 2026"
+String formatLongDate(DateTime date) => '${dayName(date)}, ${formatDate(date)}';
+
+/// Waktu dari server sebagai jam WIB, di zona mana pun HP-nya.
+DateTime wibTime(String iso) => DateTime.parse(iso).toUtc().add(const Duration(hours: 7));
+
 /// "09:05"
 String formatTime(DateTime date) =>
     '${'${date.hour}'.padLeft(2, '0')}:${'${date.minute}'.padLeft(2, '0')}';
