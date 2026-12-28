@@ -21,6 +21,7 @@ class PayoutBalance {
     : available = json['available'] as int,
       held = json['held'] as int,
       heldNote = json['heldNote'] as String,
+      earned = json['totalEarned'] as int? ?? 0,
       minimum = json['minPayout'] as int,
       fee = json['payoutFee'] as int,
       account = json['account'] == null
@@ -32,6 +33,9 @@ class PayoutBalance {
   /// Pembayaran orang tua yang belum dikonfirmasi.
   final int held;
   final String heldNote;
+
+  /// Seluruh pendapatan sejak bergabung, termasuk yang sudah dicairkan.
+  final int earned;
   final int minimum;
   final int fee;
   final PayoutAccount? account;

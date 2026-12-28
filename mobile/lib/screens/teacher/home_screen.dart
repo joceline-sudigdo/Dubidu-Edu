@@ -7,7 +7,6 @@ import '../../models/teacher_home.dart';
 import '../../models/tone.dart';
 import '../../services/api_errors.dart';
 import '../../services/engagements.dart';
-import '../../services/session.dart';
 import '../../services/teacher_home.dart';
 import '../../theme/app_icons.dart';
 import '../../theme/app_theme.dart';
@@ -23,7 +22,7 @@ import '../../widgets/doobie_card.dart';
 import '../../widgets/edge_scroll.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/hero_banner.dart';
-import '../../widgets/icon_button.dart';
+import '../../widgets/home_greeting.dart';
 import '../../widgets/pill.dart';
 import '../../widgets/plus_card.dart';
 import '../../widgets/tappable.dart';
@@ -64,7 +63,16 @@ class _TeacherHomeScreenState extends ConsumerState<TeacherHomeScreen> {
 
     return AppScreen(
       children: [
-        _Greeting(home),
+        HomeGreeting(
+          name: home?.name,
+          verified: home?.verified ?? false,
+          unread: (home?.unread ?? 0) > 0,
+          profilePath: '/teacher/profil',
+          subtitle: home?.verified ?? true
+              ? 'Siap membantu anak-anak hari ini?'
+              : 'Profilmu sedang diverifikasi tim Dubidu. Lengkapi profil & dokumen sambil '
+                    'menunggu.',
+        ),
         if (home == null)
           LoadState(
             error: async.isLoading ? null : async.error,
@@ -119,88 +127,6 @@ class _TeacherHomeScreenState extends ConsumerState<TeacherHomeScreen> {
           PlusCard(active: home.plus, highlights: teacherPlusHighlights),
         ],
       ],
-    );
-  }
-}
-
-class _Greeting extends ConsumerWidget {
-  const _Greeting(this.home);
-
-  /// `null` selama datanya dimuat.
-  final TeacherHome? home;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final session = ref.watch(sessionProvider);
-    final verified = home?.verified;
-    final unread = (home?.unread ?? 0) > 0;
-    return Padding(
-      padding: const EdgeInsets.only(top: 8),
-      child: Row(
-        spacing: 10,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  spacing: 6,
-                  children: [
-                    Flexible(
-                      child: Semantics(
-                        header: true,
-                        child: Text.rich(
-                          TextSpan(
-                            text: 'Halo, ',
-                            children: [
-                              TextSpan(
-                                text: home?.name ?? session?.nickname ?? '',
-                                style: const TextStyle(color: AppColors.primary),
-                              ),
-                            ],
-                          ),
-                          style: AppFonts.heading(28, height: 36),
-                        ),
-                      ),
-                    ),
-                    if (verified ?? false)
-                      const Icon(
-                        Mci.checkDecagram,
-                        size: 22,
-                        color: AppColors.primary,
-                        semanticLabel: 'Terverifikasi',
-                      ),
-                  ],
-                ),
-                AppText(
-                  verified ?? true
-                      ? 'Siap membantu anak-anak hari ini?'
-                      : 'Profilmu sedang diverifikasi tim Dubidu. Lengkapi profil & dokumen sambil '
-                            'menunggu.',
-                  variant: AppTextVariant.caption,
-                ),
-              ],
-            ),
-          ),
-          CircleIconButton(
-            icon: Feather.bell,
-            label: unread ? 'Notifikasi, ada yang baru' : 'Notifikasi',
-            color: AppColors.primary,
-            dot: unread,
-            onTap: () => context.push('/notifikasi'),
-          ),
-          Tappable(
-            label: 'Profil',
-            onTap: () => context.push('/teacher/profil'),
-            child: Avatar(
-              name: session?.name ?? '',
-              url: session?.avatarUrl,
-              size: 40,
-              ring: Colors.white,
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

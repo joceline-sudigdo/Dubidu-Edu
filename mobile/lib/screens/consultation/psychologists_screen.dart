@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../models/consultation.dart';
 import '../../models/tone.dart';
 import '../../services/api_errors.dart';
+import '../../services/consult_sessions.dart';
 import '../../services/consultations.dart';
 import '../../services/favorites.dart';
 import '../../services/parent_home.dart';
@@ -19,9 +20,11 @@ import '../../widgets/dialogs.dart';
 import '../../widgets/edge_scroll.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/icon_button.dart';
+import '../../widgets/on_visible.dart';
 import '../../widgets/pill.dart';
 import '../../widgets/primary_button.dart';
 import '../../widgets/search_field.dart';
+import 'upcoming_card.dart';
 
 const _all = 'Semua';
 const _filters = [_all, 'ADHD', 'Autisme', 'Speech Delay'];
@@ -67,16 +70,20 @@ class _PsychologistsScreenState extends ConsumerState<PsychologistsScreen> {
   Widget build(BuildContext context) {
     final async = ref.watch(psychologistsProvider);
     final all = async.value;
-    return AppScreen(
-      header: const ScreenHeader(title: 'Konsultasi Psikolog'),
-      children: all == null
-          ? [
-              LoadState(
-                error: async.isLoading ? null : async.error,
-                onRetry: () => ref.invalidate(psychologistsProvider),
-              ),
-            ]
-          : _buildList(all),
+    return OnVisible(
+      // sepulang dari pembayaran, konsultasi barunya ikut tampil
+      onVisible: () => ref.invalidate(upcomingConsultsProvider),
+      child: AppScreen(
+        header: const ScreenHeader(title: 'Konsultasi Psikolog'),
+        children: all == null
+            ? [
+                LoadState(
+                  error: async.isLoading ? null : async.error,
+                  onRetry: () => ref.invalidate(psychologistsProvider),
+                ),
+              ]
+            : _buildList(all),
+      ),
     );
   }
 
@@ -89,7 +96,13 @@ class _PsychologistsScreenState extends ConsumerState<PsychologistsScreen> {
             ? a.price(plus: plus).total.compareTo(b.price(plus: plus).total)
             : b.rating.compareTo(a.rating),
       );
+    final upcoming = ref.watch(upcomingConsultsProvider).value ?? const [];
     return [
+      if (upcoming.isNotEmpty) ...[
+        const SectionHeader('Konsultasi Mendatang'),
+        for (final session in upcoming) UpcomingCard(session, key: ValueKey(session.id)),
+        const SectionHeader('Pesan Konsultasi'),
+      ],
       SearchField(
         controller: _query,
         hint: 'Cari psikolog atau spesialisasi...',

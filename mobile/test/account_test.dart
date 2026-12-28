@@ -1,4 +1,4 @@
-import 'package:dubidu/screens/account/help_screen.dart';
+import 'package:dubidu/services/open_url.dart';
 import 'package:dubidu/services/session.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';

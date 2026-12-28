@@ -14,6 +14,9 @@ class Recommendation {
   final RecommendationKind kind;
 }
 
+/// Saran yang bisa dipilih psikolog.
+final recommendationTitles = [for (final known in _known) known.title];
+
 const _known = [
   Recommendation(
     'Lanjutkan shadow teacher',

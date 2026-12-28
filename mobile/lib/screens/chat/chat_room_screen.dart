@@ -8,6 +8,7 @@ import '../../models/chat.dart';
 import '../../models/tone.dart';
 import '../../services/api_errors.dart';
 import '../../services/chat.dart';
+import '../../services/consult_sessions.dart';
 import '../../services/content_reports.dart';
 import '../../services/engagements.dart';
 import '../../services/session.dart';
@@ -155,6 +156,14 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
       UserRole.parent =>
         thread.withPsychologist ? '/konsultasi' : '/profil-teacher/${thread.partnerId}',
       UserRole.teacher when engagement != null => '/teacher/anak/${engagement.childId}',
+      UserRole.psychologist => switch (ref
+          .read(consultSessionsProvider)
+          .value
+          ?.where((session) => session.parentId == thread.partnerId)
+          .firstOrNull) {
+        final session? => '/psikolog/konsultasi/${session.id}',
+        null => null,
+      },
       _ => null,
     };
     final action = await showOptions(
@@ -164,8 +173,12 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
         if (profile != null)
           SheetOption(
             value: _MenuAction.profile,
-            label: role == UserRole.teacher ? 'Lihat profil anak' : 'Lihat profil',
-            icon: Feather.user,
+            label: switch (role) {
+              UserRole.teacher => 'Lihat profil anak',
+              UserRole.psychologist => 'Lihat konsultasi',
+              _ => 'Lihat profil',
+            },
+            icon: role == UserRole.psychologist ? Feather.calendar : Feather.user,
           ),
         if (contractId != null)
           const SheetOption(
@@ -283,8 +296,8 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
     }
 
     final role = ref.watch(sessionProvider.select((session) => session?.role));
-    // dipakai menu "Detail kontrak"
-    if (role != UserRole.psychologist) ref.watch(engagementsProvider);
+    // dipakai menu "Detail kontrak" dan "Lihat konsultasi"
+    ref.watch(role == UserRole.psychologist ? consultSessionsProvider : engagementsProvider);
     return ChatLayout(
       controller: _scroll,
       spacing: 14,

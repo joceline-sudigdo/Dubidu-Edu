@@ -68,7 +68,7 @@ class ProfileStat extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ClayCard(
-    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 18),
+    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 18),
     child: MergeSemantics(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,

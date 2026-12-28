@@ -5,7 +5,9 @@ import 'package:dubidu/screens/community/community_screen.dart';
 import 'package:dubidu/screens/parent/history_screen.dart';
 import 'package:dubidu/screens/parent/home_screen.dart';
 import 'package:dubidu/screens/parent/report_calendar.dart';
-import 'package:dubidu/screens/pending_screen.dart';
+import 'package:dubidu/screens/psychologist/home_screen.dart';
+import 'package:dubidu/screens/psychologist/schedule_screen.dart';
+import 'package:dubidu/screens/psychologist/verification_screen.dart';
 import 'package:dubidu/screens/teacher/history_screen.dart';
 import 'package:dubidu/screens/teacher/home_screen.dart';
 import 'package:dubidu/screens/teacher/schedule_screen.dart';
@@ -117,8 +119,14 @@ void main() {
           );
           continue;
         }
-        final screen = tester.widget<PendingScreen>(find.byType(PendingScreen));
-        expect(screen.title, tab.label);
+        expect(
+          find.byType(switch (tab) {
+            AppTab.beranda => PsychologistHomeScreen,
+            AppTab.jadwal => PsychologistScheduleScreen,
+            _ => VerificationScreen,
+          }),
+          findsOneWidget,
+        );
       }
     });
   }

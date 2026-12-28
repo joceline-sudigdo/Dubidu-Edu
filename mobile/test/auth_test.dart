@@ -32,11 +32,9 @@ void main() {
       expect(app.path, home);
       expect(app.tokens.token, 'token');
 
-      if (role != UserRole.psychologist) {
-        app.go('/pengaturan');
-        await tester.pumpAndSettle();
-        await tester.tapText('Keluar'); // lalu konfirmasi di bawah
-      }
+      app.go('/pengaturan');
+      await tester.pumpAndSettle();
+      await tester.tapText('Keluar'); // lalu konfirmasi di bawah
       await tester.tapText('Keluar');
       expect(app.path, '/login');
       expect(app.tokens.token, isNull);

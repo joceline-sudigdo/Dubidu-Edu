@@ -1,11 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../data/faqs.dart';
 import '../../models/tone.dart';
 import '../../services/api_client.dart';
+import '../../services/open_url.dart';
 import '../../theme/app_icons.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/app_screen.dart';
@@ -27,9 +27,6 @@ final _faqsProvider = FutureProvider.autoDispose<List<Faq>>(retry: (_, _) => nul
   ];
 });
 
-/// Diganti di pengujian.
-final openUrlProvider = Provider<Future<bool> Function(Uri uri)>((ref) => launchUrl);
-
 class HelpScreen extends ConsumerStatefulWidget {
   const HelpScreen({super.key});
 
@@ -50,12 +47,7 @@ class _HelpScreenState extends ConsumerState<HelpScreen> {
   }
 
   Future<void> _sendEmail() async {
-    var opened = false;
-    try {
-      opened = await ref.read(openUrlProvider)(Uri(scheme: 'mailto', path: _supportEmail));
-    } catch (_) {
-      // ditangani di bawah
-    }
+    final opened = await openUrl(ref, Uri(scheme: 'mailto', path: _supportEmail));
     if (!opened && mounted) {
       await showAlert(
         context,

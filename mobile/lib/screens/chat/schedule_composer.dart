@@ -14,12 +14,73 @@ const _types = ['Sesi Observasi Pertama', 'Sesi Uji Coba (Trial)', 'Sesi Pendamp
 const _slots = ['08:00 - 11:00', '09:00 - 12:00', '13:00 - 16:00', '15:00 - 17:00'];
 const _places = ['Sekolah anak', 'Rumah anak', 'Online (video call)'];
 
+typedef _Choice = ({String type, DateTime day, String slot, String place, String detail});
+
 /// Lembar teacher untuk menawarkan jadwal. `null` kalau ditutup tanpa mengirim.
-Future<SessionOffer?> showScheduleComposer(BuildContext context) =>
-    showAppSheet(context, (context) => const _ScheduleComposer());
+Future<SessionOffer?> showScheduleComposer(BuildContext context) async {
+  final choice = await showAppSheet<_Choice>(
+    context,
+    (context) => const _ScheduleComposer(
+      title: 'Tawarkan Jadwal',
+      submit: 'Kirim Tawaran',
+      icon: Feather.send,
+      types: _types,
+      initialType: 1,
+      slots: _slots,
+      places: _places,
+      withDetail: true,
+    ),
+  );
+  if (choice == null) return null;
+  final (:type, :day, :slot, :place, :detail) = choice;
+  return (
+    title: type,
+    date: '${dayName(day)}, ${formatDate(day)}',
+    hours: '$slot WIB',
+    place: detail.isEmpty ? place : '$place · $detail',
+  );
+}
+
+/// Lembar psikolog untuk menjadwalkan interview: "Kamis, 8 Okt · 13:00 (online)".
+Future<String?> showInterviewComposer(BuildContext context) async {
+  final choice = await showAppSheet<_Choice>(
+    context,
+    (context) => const _ScheduleComposer(
+      title: 'Jadwalkan Interview',
+      submit: 'Simpan Jadwal',
+      icon: Feather.check,
+      types: ['Interview kompetensi'],
+      slots: ['09:00', '10:30', '13:00', '15:00', '16:30'],
+      places: ['Online', 'Tatap muka'],
+    ),
+  );
+  if (choice == null) return null;
+  final (:day, :slot, :place, type: _, detail: _) = choice;
+  return '${dayName(day)}, ${formatDayMonth(day)} · $slot (${place.toLowerCase()})';
+}
 
 class _ScheduleComposer extends StatefulWidget {
-  const _ScheduleComposer();
+  const _ScheduleComposer({
+    required this.title,
+    required this.submit,
+    required this.icon,
+    required this.types,
+    required this.slots,
+    required this.places,
+    this.initialType = 0,
+    this.withDetail = false,
+  });
+
+  final String title;
+  final String submit;
+  final IconData icon;
+  final List<String> types;
+  final int initialType;
+  final List<String> slots;
+  final List<String> places;
+
+  /// Kolom tambahan untuk menjelaskan lokasinya.
+  final bool withDetail;
 
   @override
   State<_ScheduleComposer> createState() => _ScheduleComposerState();
@@ -33,10 +94,10 @@ class _ScheduleComposerState extends State<_ScheduleComposer> {
   ];
   final _detail = TextEditingController();
 
-  String _type = _types[1];
+  late String _type = widget.types[widget.initialType];
   late DateTime _day = _days.first;
-  String _slot = _slots.first;
-  String _place = _places.first;
+  late String _slot = widget.slots.first;
+  late String _place = widget.places.first;
 
   @override
   void dispose() {
@@ -45,23 +106,24 @@ class _ScheduleComposerState extends State<_ScheduleComposer> {
   }
 
   void _send() {
-    final detail = _detail.text.trim();
-    final SessionOffer offer = (
-      title: _type,
-      date: '${dayName(_day)}, ${formatDate(_day)}',
-      hours: '$_slot WIB',
-      place: detail.isEmpty ? _place : '$_place · $detail',
+    final _Choice choice = (
+      type: _type,
+      day: _day,
+      slot: _slot,
+      place: _place,
+      detail: _detail.text.trim(),
     );
-    Navigator.of(context).pop(offer);
+    Navigator.of(context).pop(choice);
   }
 
   @override
   Widget build(BuildContext context) {
     return AppSheet(
-      title: 'Tawarkan Jadwal',
-      footer: PrimaryButton(title: 'Kirim Tawaran', icon: Feather.send, onPressed: _send),
+      title: widget.title,
+      footer: PrimaryButton(title: widget.submit, icon: widget.icon, onPressed: _send),
       children: [
-        _choices('Jenis sesi', _types, _type, (value) => _type = value),
+        if (widget.types.length > 1)
+          _choices('Jenis sesi', widget.types, _type, (value) => _type = value),
         const _Label('Tanggal'),
         EdgeScroll(
           spacing: 8,
@@ -70,29 +132,30 @@ class _ScheduleComposerState extends State<_ScheduleComposer> {
               _DayTile(day: day, selected: day == _day, onTap: () => setState(() => _day = day)),
           ],
         ),
-        _choices('Jam', _slots, _slot, (value) => _slot = value),
-        _choices('Lokasi', _places, _place, (value) => _place = value),
-        Container(
-          constraints: const BoxConstraints(minHeight: 48),
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          alignment: Alignment.centerLeft,
-          decoration: BoxDecoration(
-            color: AppColors.inputBackground,
-            borderRadius: BorderRadius.circular(AppRadius.pill),
-          ),
-          child: TextField(
-            controller: _detail,
-            maxLength: 100,
-            style: AppFonts.body(14),
-            decoration: InputDecoration(
-              border: InputBorder.none,
-              isCollapsed: true,
-              counterText: '',
-              hintText: 'Detail lokasi (opsional), misal SDN Klojen 01',
-              hintStyle: AppFonts.body(14, color: AppColors.placeholder),
+        _choices('Jam', widget.slots, _slot, (value) => _slot = value),
+        _choices('Lokasi', widget.places, _place, (value) => _place = value),
+        if (widget.withDetail)
+          Container(
+            constraints: const BoxConstraints(minHeight: 48),
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            alignment: Alignment.centerLeft,
+            decoration: BoxDecoration(
+              color: AppColors.inputBackground,
+              borderRadius: BorderRadius.circular(AppRadius.pill),
+            ),
+            child: TextField(
+              controller: _detail,
+              maxLength: 100,
+              style: AppFonts.body(14),
+              decoration: InputDecoration(
+                border: InputBorder.none,
+                isCollapsed: true,
+                counterText: '',
+                hintText: 'Detail lokasi (opsional), misal SDN Klojen 01',
+                hintStyle: AppFonts.body(14, color: AppColors.placeholder),
+              ),
             ),
           ),
-        ),
       ],
     );
   }

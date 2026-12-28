@@ -44,8 +44,13 @@ import '../screens/payment/payment_screen.dart';
 import '../screens/payment/payout_account_screen.dart';
 import '../screens/payment/payout_screen.dart';
 import '../screens/payment/transactions_screen.dart';
-import '../screens/pending_screen.dart';
 import '../screens/plus/plus_screen.dart';
+import '../screens/psychologist/home_screen.dart';
+import '../screens/psychologist/my_profile_screen.dart';
+import '../screens/psychologist/review_applicant_screen.dart';
+import '../screens/psychologist/schedule_screen.dart';
+import '../screens/psychologist/session_screen.dart';
+import '../screens/psychologist/verification_screen.dart';
 import '../screens/rewards/rewards_screen.dart';
 import '../screens/splash/splash_screen.dart';
 import '../screens/teacher/child_screen.dart';
@@ -267,12 +272,18 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/teacher/profil', builder: (context, state) => const MyProfileScreen()),
       GoRoute(path: '/teacher/ulasan', builder: (context, state) => const ReviewsScreen()),
       GoRoute(path: '/pencairan', builder: (context, state) => const PayoutScreen()),
-      // layar yang menyusul
-      for (final (path, title) in const [('/psikolog/konsultasi/:id', 'Konsultasi')])
-        GoRoute(
-          path: path,
-          builder: (context, state) => PendingScreen(title: title),
-        ),
+      GoRoute(
+        path: '/psikolog/konsultasi/:id',
+        builder: (context, state) => SessionScreen(id: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/psikolog/tinjau/:id',
+        builder: (context, state) => ReviewApplicantScreen(id: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/psikolog/profil',
+        builder: (context, state) => const PsychologistProfileScreen(),
+      ),
       for (final role in RoleTabs.values) _tabs(role),
     ],
   );
@@ -327,17 +338,23 @@ StatefulShellRoute _tabs(RoleTabs role) => StatefulShellRoute.indexedStack(
           GoRoute(
             path: '${role.prefix}/${tab.name}',
             builder: (context, state) => switch (tab) {
-              AppTab.beranda when role == RoleTabs.parent => const ParentHomeScreen(),
-              AppTab.jadwal when role == RoleTabs.parent => const ReportCalendarScreen(
-                title: 'Jadwal',
-              ),
-              AppTab.riwayat when role == RoleTabs.parent => const ParentHistoryScreen(),
-              AppTab.beranda when role == RoleTabs.teacher => const TeacherHomeScreen(),
-              AppTab.jadwal when role == RoleTabs.teacher => const TeacherScheduleScreen(),
-              AppTab.riwayat when role == RoleTabs.teacher => const TeacherHistoryScreen(),
+              AppTab.beranda => switch (role) {
+                RoleTabs.parent => const ParentHomeScreen(),
+                RoleTabs.teacher => const TeacherHomeScreen(),
+                RoleTabs.psychologist => const PsychologistHomeScreen(),
+              },
+              AppTab.jadwal => switch (role) {
+                RoleTabs.parent => const ReportCalendarScreen(title: 'Jadwal'),
+                RoleTabs.teacher => const TeacherScheduleScreen(),
+                RoleTabs.psychologist => const PsychologistScheduleScreen(),
+              },
+              AppTab.riwayat =>
+                role == RoleTabs.parent
+                    ? const ParentHistoryScreen()
+                    : const TeacherHistoryScreen(),
+              AppTab.verifikasi => const VerificationScreen(),
               AppTab.chat => const ChatListScreen(),
               AppTab.komunitas => const CommunityScreen(),
-              _ => PendingScreen(title: tab.label),
             },
           ),
         ],

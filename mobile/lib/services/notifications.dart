@@ -8,6 +8,23 @@ import 'parent_home.dart';
 import 'session.dart';
 import 'teacher_home.dart';
 
+/// Jumlah notifikasi psikolog yang belum dibaca. Peran lain mendapatkannya dari data beranda.
+final unreadProvider = AsyncNotifierProvider<UnreadNotifier, int>(
+  UnreadNotifier.new,
+  retry: (_, _) => null,
+);
+
+class UnreadNotifier extends AsyncNotifier<int> {
+  @override
+  Future<int> build() async {
+    ref.watch(sessionProvider.select((session) => session?.id));
+    final data = await ref.watch(apiProvider).get('/notifications');
+    return data['unread'] as int;
+  }
+
+  void set(int unread) => state = AsyncData(unread);
+}
+
 /// Notifikasi terbaru, dimuat ulang setiap halamannya dibuka.
 final notificationsProvider =
     AsyncNotifierProvider.autoDispose<NotificationsNotifier, List<AppNotification>>(
@@ -43,7 +60,9 @@ class NotificationsNotifier extends AsyncNotifier<List<AppNotification>> {
         ref.read(parentHomeProvider.notifier).setUnread(unread);
       case UserRole.teacher:
         ref.read(teacherHomeProvider.notifier).setUnread(unread);
-      case UserRole.psychologist || null:
+      case UserRole.psychologist:
+        ref.read(unreadProvider.notifier).set(unread);
+      case null:
     }
     // gagal terkirim → muncul lagi sebagai belum dibaca saat dimuat ulang
     unawaited(ref.read(apiProvider).post(path, const {}).then((_) {}, onError: (_) {}));
