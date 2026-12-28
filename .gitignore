@@ -1,0 +1,29 @@
+# dependencies & hasil build (tiap folder punya .gitignore sendiri)
+node_modules/
+dist/
+
+# rahasia: jangan pernah di-commit
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+*.p8
+*.p12
+*.pem
+key.properties
+*service-account*.json
+
+# hasil build aplikasi
+*.apk
+*.aab
+*.ipa
+
+# OS & editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.vercel/
+*.log
