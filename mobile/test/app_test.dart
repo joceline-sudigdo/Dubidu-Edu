@@ -1,5 +1,7 @@
 import 'package:dubidu/router/role_tabs.dart';
 import 'package:dubidu/screens/auth/login_screen.dart';
+import 'package:dubidu/screens/chat/chat_list_screen.dart';
+import 'package:dubidu/screens/community/community_screen.dart';
 import 'package:dubidu/screens/parent/home_screen.dart';
 import 'package:dubidu/screens/pending_screen.dart';
 import 'package:dubidu/services/session.dart';
@@ -81,6 +83,14 @@ void main() {
         await tester.pumpAndSettle();
         if (role == UserRole.parent && tab == AppTab.beranda) {
           expect(find.byType(ParentHomeScreen), findsOneWidget);
+          continue;
+        }
+        if (tab == AppTab.chat) {
+          expect(find.byType(ChatListScreen), findsOneWidget);
+          continue;
+        }
+        if (tab == AppTab.komunitas) {
+          expect(find.byType(CommunityScreen), findsOneWidget);
           continue;
         }
         final screen = tester.widget<PendingScreen>(find.byType(PendingScreen));

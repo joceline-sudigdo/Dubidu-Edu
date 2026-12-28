@@ -15,6 +15,7 @@ import '../../utils/format.dart';
 import '../../widgets/app_screen.dart';
 import '../../widgets/app_text.dart';
 import '../../widgets/avatar.dart';
+import '../../widgets/chat_icon.dart';
 import '../../widgets/clay_card.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/pill.dart';

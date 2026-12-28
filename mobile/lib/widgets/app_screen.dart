@@ -14,13 +14,26 @@ class TabReselect extends InheritedNotifier<ValueNotifier<int>> {
 
 /// Kerangka halaman di dalam aplikasi: latar putih dengan puzzle samar yang melayang.
 class AppScreen extends StatefulWidget {
-  const AppScreen({super.key, required this.children, this.header, this.footer});
+  const AppScreen({
+    super.key,
+    required this.children,
+    this.header,
+    this.footer,
+    this.title,
+    this.pinned,
+  });
 
   final Widget? header;
 
   /// Menempel di bawah layar, misalnya tombol utama.
   final Widget? footer;
   final List<Widget> children;
+
+  /// Judul yang ikut tergulir, di atas [pinned].
+  final Widget? title;
+
+  /// Ikut tergulir sampai atas layar lalu menempel; isi di belakangnya tersamar.
+  final Widget? pinned;
 
   @override
   State<AppScreen> createState() => _AppScreenState();
@@ -65,22 +78,7 @@ class _AppScreenState extends State<AppScreen> {
                       child: widget.header,
                     ),
                   ),
-                Expanded(
-                  child: SingleChildScrollView(
-                    controller: _scroll,
-                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
-                    child: Center(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: maxContentWidth - 40),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          spacing: 16,
-                          children: widget.children,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
+                Expanded(child: widget.pinned == null ? _buildScroll() : _buildPinnedScroll()),
                 if (widget.footer != null)
                   Container(
                     width: double.infinity,
@@ -104,6 +102,49 @@ class _AppScreenState extends State<AppScreen> {
       ),
     );
   }
+
+  Widget _buildScroll() => SingleChildScrollView(
+    controller: _scroll,
+    padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+    child: _content(widget.children),
+  );
+
+  Widget _buildPinnedScroll() => CustomScrollView(
+    controller: _scroll,
+    slivers: [
+      if (widget.title case final title?)
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+          sliver: SliverToBoxAdapter(child: _content([title])),
+        ),
+      PinnedHeaderSliver(
+        child: ClipRect(
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 10),
+              child: _content([widget.pinned!]),
+            ),
+          ),
+        ),
+      ),
+      SliverPadding(
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+        sliver: SliverToBoxAdapter(child: _content(widget.children)),
+      ),
+    ],
+  );
+
+  Widget _content(List<Widget> children) => Center(
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: maxContentWidth - 40),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 16,
+        children: children,
+      ),
+    ),
+  );
 }
 
 /// Judul selalu di tengah: sisi kiri (tombol kembali) dan kanan sama lebar.
@@ -147,6 +188,38 @@ class ScreenHeader extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Judul di tengah untuk halaman tab, yang tidak punya tombol kembali.
+class TabTitle extends StatelessWidget {
+  const TabTitle(this.title, {super.key, this.right});
+
+  final String title;
+  final Widget? right;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(minHeight: 46),
+    child: Row(
+      spacing: 8,
+      children: [
+        const SizedBox(width: 46),
+        Expanded(
+          child: Semantics(
+            header: true,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: AppText(
+                title,
+                style: AppFonts.heading(22, height: 32, color: AppColors.primaryDark),
+              ),
+            ),
+          ),
+        ),
+        SizedBox(width: 46, child: right),
+      ],
+    ),
+  );
 }
 
 class SectionHeader extends StatelessWidget {

@@ -6,8 +6,8 @@ import '../../models/child.dart';
 import '../../models/skill.dart';
 import '../../models/teacher.dart';
 import '../../models/tone.dart';
-import '../../services/api_client.dart';
 import '../../services/api_errors.dart';
+import '../../services/content_reports.dart';
 import '../../services/favorites.dart';
 import '../../services/matching.dart';
 import '../../services/parent_home.dart';
@@ -17,12 +17,14 @@ import '../../utils/format.dart';
 import '../../widgets/app_screen.dart';
 import '../../widgets/app_text.dart';
 import '../../widgets/avatar.dart';
+import '../../widgets/chat_icon.dart';
 import '../../widgets/clay_card.dart';
 import '../../widgets/dialogs.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/icon_button.dart';
 import '../../widgets/pill.dart';
 import '../../widgets/primary_button.dart';
+import '../../widgets/report_content.dart';
 import '../../widgets/stars.dart';
 import 'add_child.dart';
 import 'connect_teacher.dart';
@@ -90,27 +92,15 @@ class _TeacherProfileScreenState extends ConsumerState<TeacherProfileScreen> {
     }
   }
 
-  Future<void> _report() async {
-    final yes = await showConfirm(
-      context,
-      'Laporkan teacher?',
-      'Tim Dubidu akan meninjau laporanmu.',
-      confirm: 'Laporkan',
-      destructive: true,
-    );
-    if (!yes) return;
-    try {
-      await ref.read(apiProvider).post('/content-reports', {
-        'targetType': 'USER',
-        'targetId': widget.id,
-        'reason': 'Profil atau perilaku tidak pantas',
-      });
-      if (!mounted) return;
-      await showAlert(context, 'Laporan terkirim', '', kind: AlertKind.success);
-    } on Exception catch (error) {
-      if (mounted) await showAlert(context, 'Laporan belum terkirim', errorMessage(error));
-    }
-  }
+  Future<void> _report() => reportContent(
+    context,
+    ref,
+    target: ReportTarget.user,
+    id: widget.id,
+    reason: 'Profil atau perilaku tidak pantas',
+    title: 'Laporkan teacher?',
+    message: 'Tim Dubidu akan meninjau laporanmu.',
+  );
 
   Future<void> _connect(Teacher teacher, Child? child, {required bool connected}) async {
     if (child == null) {

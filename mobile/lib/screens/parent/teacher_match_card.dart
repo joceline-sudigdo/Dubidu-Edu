@@ -6,11 +6,11 @@ import '../../theme/app_theme.dart';
 import '../../utils/format.dart';
 import '../../widgets/app_text.dart';
 import '../../widgets/avatar.dart';
+import '../../widgets/chat_icon.dart';
 import '../../widgets/clay_card.dart';
 import '../../widgets/pill.dart';
 import '../../widgets/primary_button.dart';
 import '../../widgets/tappable.dart';
-import 'connect_teacher.dart';
 
 class TeacherMatchCard extends StatelessWidget {
   const TeacherMatchCard({

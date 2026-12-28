@@ -156,6 +156,7 @@ Future<T?> showOptions<T>(
   context: context,
   backgroundColor: Colors.white,
   barrierColor: _backdrop,
+  useRootNavigator: true, // di atas tab juga
   isScrollControlled: true,
   constraints: const BoxConstraints(maxWidth: maxContentWidth),
   shape: const RoundedRectangleBorder(

@@ -22,6 +22,14 @@ class FilePicker {
 
   Future<XFile?> photo() => ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 80);
 
+  Future<List<XFile>> photos({required int limit}) async {
+    // pemilih banyak foto menolak batas 1
+    if (limit == 1) return [?await photo()];
+    final files = await ImagePicker().pickMultiImage(imageQuality: 80, limit: limit);
+    // sebagian HP mengabaikan batasnya
+    return files.take(limit).toList();
+  }
+
   Future<XFile?> pdf() => openFile(
     acceptedTypeGroups: const [
       XTypeGroup(

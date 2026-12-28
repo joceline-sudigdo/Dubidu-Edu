@@ -13,6 +13,7 @@ class Pill extends StatelessWidget {
     this.tone = Tone.gray,
     this.solid = false,
     this.large = false,
+    this.expand = false,
     this.icon,
     this.trailingIcon,
     this.background,
@@ -25,6 +26,9 @@ class Pill extends StatelessWidget {
   /// Latar warna penuh dengan tulisan putih.
   final bool solid;
   final bool large;
+
+  /// Mengisi lebar yang tersedia; tulisan di tengah dan mengecil kalau tidak muat.
+  final bool expand;
   final IconData? icon;
   final IconData? trailingIcon;
 
@@ -36,6 +40,11 @@ class Pill extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = solid ? Colors.white : tone.foreground;
     Widget glyph(IconData icon) => Icon(icon, size: large ? 16 : 13, color: color);
+    final text = AppText(
+      label,
+      maxLines: 1,
+      style: AppFonts.bodyBold(large ? 14 : 12, color: color),
+    );
     final pill = Container(
       padding: large
           ? const EdgeInsets.symmetric(horizontal: 14, vertical: 9)
@@ -46,16 +55,13 @@ class Pill extends StatelessWidget {
         boxShadow: large ? AppShadow.soft : null,
       ),
       child: Row(
-        mainAxisSize: MainAxisSize.min,
+        mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
         spacing: 5,
         children: [
           if (icon != null) glyph(icon!),
           Flexible(
-            child: AppText(
-              label,
-              maxLines: 1,
-              style: AppFonts.bodyBold(large ? 14 : 12, color: color),
-            ),
+            child: expand ? FittedBox(fit: BoxFit.scaleDown, child: text) : text,
           ),
           if (trailingIcon != null) glyph(trailingIcon!),
         ],

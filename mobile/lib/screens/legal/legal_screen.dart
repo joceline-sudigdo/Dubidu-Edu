@@ -5,6 +5,7 @@ import '../../data/legal.dart';
 import '../../services/api_client.dart';
 import '../../theme/app_icons.dart';
 import '../../theme/app_theme.dart';
+import '../../utils/format.dart';
 import '../../widgets/app_screen.dart';
 import '../../widgets/app_text.dart';
 import '../../widgets/clay_card.dart';
@@ -24,7 +25,7 @@ final _latestProvider = FutureProvider.autoDispose.family<LegalDoc, LegalType>(
       title: value['title'] as String,
       updated: updatedAt == null
           ? fallback.updated
-          : 'Terakhir diperbarui ${updatedAt.day} ${_months[updatedAt.month - 1]} ${updatedAt.year}',
+          : 'Terakhir diperbarui ${formatDate(updatedAt)}',
       sections: [
         for (final section in value['sections'] as List)
           (heading: section['h'] as String, body: section['p'] as String),
@@ -38,21 +39,6 @@ LegalDoc _bundled(LegalType type) => switch (type) {
   LegalType.privacy => privacyDoc,
   LegalType.teacher => teacherTermsDoc,
 };
-
-const _months = [
-  'Januari',
-  'Februari',
-  'Maret',
-  'April',
-  'Mei',
-  'Juni',
-  'Juli',
-  'Agustus',
-  'September',
-  'Oktober',
-  'November',
-  'Desember',
-];
 
 class LegalScreen extends ConsumerWidget {
   const LegalScreen({super.key, required this.type});

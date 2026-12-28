@@ -13,6 +13,12 @@ import '../screens/auth/teacher_agreement_screen.dart';
 import '../screens/auth/teacher_education_screen.dart';
 import '../screens/auth/teacher_experience_screen.dart';
 import '../screens/auth/teacher_terms_screen.dart';
+import '../screens/chat/chat_list_screen.dart';
+import '../screens/chat/chat_room_screen.dart';
+import '../screens/community/community_screen.dart';
+import '../screens/community/post_screen.dart';
+import '../screens/community/saved_posts_screen.dart';
+import '../screens/doobie/doobie_screen.dart';
 import '../screens/legal/legal_screen.dart';
 import '../screens/onboarding/onboarding_screen.dart';
 import '../screens/parent/compare_teachers_screen.dart';
@@ -24,6 +30,7 @@ import '../screens/splash/splash_screen.dart';
 import '../services/onboarding_storage.dart';
 import '../services/session.dart';
 import '../widgets/app_screen.dart';
+import '../widgets/doobie_card.dart';
 import '../widgets/role_tab_bar.dart';
 import 'role_tabs.dart';
 
@@ -128,12 +135,29 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/tambah-anak/kebutuhan',
         builder: (context, state) => const ChildNeedsScreen(adding: true),
       ),
+      GoRoute(
+        path: '/chat/:id',
+        builder: (context, state) => ChatRoomScreen(id: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/postingan/:id',
+        builder: (context, state) => PostScreen(id: state.pathParameters['id']!),
+      ),
+      GoRoute(path: '/tersimpan', builder: (context, state) => const SavedPostsScreen()),
+      GoRoute(
+        path: '/doobie',
+        builder: (context, state) => DoobieScreen(
+          request: switch (state.extra) {
+            final DoobieRequest request => request,
+            _ => null,
+          },
+        ),
+      ),
       // layar yang menyusul
       for (final (path, title) in const [
         ('/konsultasi', 'Konsultasi Psikolog'),
         ('/observasi/:id', 'Laporan Observasi'),
-        ('/chat/:id', 'Chat'),
-        ('/doobie', 'Doobie'),
+        ('/teacher/cari-anak', 'Cari Anak'),
         ('/notifikasi', 'Notifikasi'),
         ('/profil', 'Profil'),
         ('/plus', 'Dubidu Plus'),
@@ -182,9 +206,12 @@ StatefulShellRoute _tabs(RoleTabs role) => StatefulShellRoute.indexedStack(
         routes: [
           GoRoute(
             path: '${role.prefix}/${tab.name}',
-            builder: (context, state) => role == RoleTabs.parent && tab == AppTab.beranda
-                ? const ParentHomeScreen()
-                : PendingScreen(title: tab.label),
+            builder: (context, state) => switch (tab) {
+              AppTab.beranda when role == RoleTabs.parent => const ParentHomeScreen(),
+              AppTab.chat => const ChatListScreen(),
+              AppTab.komunitas => const CommunityScreen(),
+              _ => PendingScreen(title: tab.label),
+            },
           ),
         ],
       ),

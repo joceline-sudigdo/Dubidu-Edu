@@ -8,11 +8,12 @@ import 'package:dubidu/services/session.dart';
 import 'package:dubidu/services/token_store.dart';
 import 'package:dubidu/widgets/app_text_field.dart';
 import 'package:dubidu/widgets/upload_box.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
@@ -37,6 +38,9 @@ class FakeFilePicker extends FilePicker {
     name: 'ktp.png',
     mimeType: 'image/png',
   );
+
+  @override
+  Future<List<XFile>> photos({required int limit}) async => [(await photo())!];
 
   @override
   Future<XFile?> pdf() async =>
@@ -79,6 +83,9 @@ Map<String, dynamic> userJson(UserRole role) => {
 };
 
 class TestApp {
+  TestApp({this.overrides = const []});
+
+  final List<Override> overrides;
   final server = FakeServer();
   final tokens = MemoryTokenStore();
   late final ProviderContainer container = ProviderContainer(
@@ -88,6 +95,7 @@ class TestApp {
       tokenStoreProvider.overrideWithValue(tokens),
       filePickerProvider.overrideWithValue(const FakeFilePicker()),
       initialLocationProvider.overrideWith((ref) => _location),
+      ...overrides,
     ],
   );
   String _location = '/';
@@ -134,6 +142,25 @@ extension FormTester on WidgetTester {
   Future<void> fill(String label, String text) async {
     await ensureVisible(field(label));
     await enterText(field(label), text);
+    await pump();
+  }
+
+  Future<void> tapLabel(String label) async {
+    final target = find.bySemanticsLabel(label).last;
+    await ensureVisible(target);
+    await pumpAndSettle();
+    await tapAt(getCenter(target));
+    await pumpAndSettle();
+  }
+
+  /// Isi kolom berdasarkan tulisan petunjuknya.
+  Future<void> write(String hint, String text) async {
+    await enterText(
+      find.byWidgetPredicate(
+        (widget) => widget is TextField && widget.decoration?.hintText == hint,
+      ),
+      text,
+    );
     await pump();
   }
 

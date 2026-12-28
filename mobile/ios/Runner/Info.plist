@@ -2,8 +2,10 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Izinkan Dubidu memakai mikrofon untuk merekam voice note ke Doobie.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Izinkan Dubidu membuka galeri untuk mengunggah foto, misalnya foto KTP.</string>
+	<string>Izinkan Dubidu membuka galeri untuk mengunggah foto, misalnya foto KTP atau foto untuk komunitas.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>

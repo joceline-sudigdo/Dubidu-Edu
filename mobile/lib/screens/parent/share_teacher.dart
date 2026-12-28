@@ -1,15 +1,13 @@
-import 'package:flutter/foundation.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../models/skill.dart';
 import '../../models/teacher.dart';
+import '../../utils/app_link.dart';
 import '../../utils/format.dart';
 
 /// Bagikan profil teacher lewat menu bagikan bawaan HP.
 Future<void> shareTeacher(Teacher teacher) {
-  final path = '/profil-teacher/${teacher.id}';
-  // web: alamat situsnya; HP: tautan yang membuka aplikasi
-  final link = kIsWeb ? '${Uri.base.origin}$path' : 'dubidu://$path';
+  final link = appLink('/profil-teacher/${teacher.id}');
   return SharePlus.instance.share(
     ShareParams(
       text:
