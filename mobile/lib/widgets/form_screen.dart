@@ -224,7 +224,12 @@ class FieldError extends StatelessWidget {
 }
 
 class SecureNote extends StatelessWidget {
-  const SecureNote({super.key});
+  const SecureNote({
+    super.key,
+    this.text = 'Data dienkripsi secara ketat untuk verifikasi keamanan komunitas Dubidu.',
+  });
+
+  final String text;
 
   @override
   Widget build(BuildContext context) {
@@ -235,10 +240,7 @@ class SecureNote extends StatelessWidget {
         children: [
           const Icon(Mci.shieldCheck, size: 26, color: AppColors.primaryDark),
           Expanded(
-            child: AppText(
-              'Data dienkripsi secara ketat untuk verifikasi keamanan komunitas Dubidu.',
-              style: AppFonts.body(14, height: 19, color: AppColors.textMuted),
-            ),
+            child: AppText(text, style: AppFonts.body(14, height: 19, color: AppColors.textMuted)),
           ),
         ],
       ),

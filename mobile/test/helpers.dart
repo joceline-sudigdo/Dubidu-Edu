@@ -8,6 +8,7 @@ import 'package:dubidu/services/session.dart';
 import 'package:dubidu/services/token_store.dart';
 import 'package:dubidu/widgets/app_text_field.dart';
 import 'package:dubidu/widgets/upload_box.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -102,6 +103,8 @@ class TestApp {
 
   String get path => container.read(routerProvider).state.uri.toString();
 
+  void go(String path) => container.read(routerProvider).go(path);
+
   void signInAs(UserRole role) {
     tokens.token = 'token';
     container.read(sessionProvider.notifier).set(Session.fromUser(userJson(role))!);
@@ -134,6 +137,18 @@ void useMemoryStorage() => setUp(() {
 });
 
 extension FormTester on WidgetTester {
+  /// Teks yang disalin selama pengujian, terbaru di akhir.
+  List<String> watchClipboard() {
+    final copied = <String>[];
+    final messenger = binding.defaultBinaryMessenger
+      ..setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        if (call.method == 'Clipboard.setData') copied.add(call.arguments['text'] as String);
+        return null;
+      });
+    addTearDown(() => messenger.setMockMethodCallHandler(SystemChannels.platform, null));
+    return copied;
+  }
+
   Finder field(String label) => find.descendant(
     of: find.byWidgetPredicate((widget) => widget is AppTextField && widget.label == label),
     matching: find.byType(EditableText),

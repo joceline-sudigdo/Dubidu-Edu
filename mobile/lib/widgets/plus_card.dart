@@ -14,14 +14,15 @@ const List<PlusHighlight> parentPlusHighlights = [
   (Feather.heart, 'Diskon 20%'),
 ];
 
+/// Warna emas khas Dubidu Plus.
+const plusGold = Color(0xFF8A6A0C);
+
 /// Kartu Dubidu Plus ringkas di beranda.
 class PlusCard extends StatelessWidget {
   const PlusCard({super.key, required this.active, required this.highlights});
 
   final bool active;
   final List<PlusHighlight> highlights;
-
-  static const _gold = Color(0xFF8A6A0C);
 
   @override
   Widget build(BuildContext context) {
@@ -49,7 +50,7 @@ class PlusCard extends StatelessWidget {
                 const CircleAvatar(
                   radius: 17,
                   backgroundColor: Color(0xD9FFFFFF),
-                  child: Icon(Mci.crown, size: 20, color: _gold),
+                  child: Icon(Mci.crown, size: 20, color: plusGold),
                 ),
                 Expanded(
                   child: AppText(
@@ -69,9 +70,9 @@ class PlusCard extends StatelessWidget {
                     children: [
                       AppText(
                         active ? 'Kelola' : 'Lihat',
-                        style: AppFonts.bodyBold(12, color: _gold),
+                        style: AppFonts.bodyBold(12, color: plusGold),
                       ),
-                      const Icon(Feather.chevronRight, size: 14, color: _gold),
+                      const Icon(Feather.chevronRight, size: 14, color: plusGold),
                     ],
                   ),
                 ),
@@ -93,7 +94,7 @@ class PlusCard extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       spacing: 4,
                       children: [
-                        Icon(active ? Feather.check : icon, size: 11, color: _gold),
+                        Icon(active ? Feather.check : icon, size: 11, color: plusGold),
                         AppText(
                           label,
                           style: AppFonts.bodyBold(11, color: const Color(0xFF6B5A2A)),

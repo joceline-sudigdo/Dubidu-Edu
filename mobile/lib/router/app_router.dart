@@ -31,7 +31,11 @@ import '../screens/parent/report_calendar.dart';
 import '../screens/parent/report_card_screen.dart';
 import '../screens/parent/review_screen.dart';
 import '../screens/parent/teacher_profile_screen.dart';
+import '../screens/payment/payment_screen.dart';
+import '../screens/payment/transactions_screen.dart';
 import '../screens/pending_screen.dart';
+import '../screens/plus/plus_screen.dart';
+import '../screens/rewards/rewards_screen.dart';
 import '../screens/splash/splash_screen.dart';
 import '../services/onboarding_storage.dart';
 import '../services/session.dart';
@@ -181,17 +185,23 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/beri-ulasan',
         builder: (context, state) => ReviewScreen(reportId: state.uri.queryParameters['laporan']),
       ),
+      GoRoute(path: '/plus', builder: (context, state) => const PlusScreen()),
+      GoRoute(path: '/rewards', builder: (context, state) => const RewardsScreen()),
+      GoRoute(
+        path: '/pembayaran/:id',
+        builder: (context, state) => PaymentScreen(id: state.pathParameters['id']!),
+      ),
+      GoRoute(path: '/riwayat-transaksi', builder: (context, state) => const TransactionsScreen()),
       // layar yang menyusul
       for (final (path, title) in const [
         ('/konsultasi', 'Konsultasi Psikolog'),
         ('/observasi/:id', 'Laporan Observasi'),
         ('/teacher/cari-anak', 'Cari Anak'),
+        ('/teacher/ulasan', 'Ulasan'),
         ('/teacher/anak/:id', 'Profil Anak'),
         ('/teacher/laporan', 'Report Card'),
         ('/notifikasi', 'Notifikasi'),
         ('/profil', 'Profil'),
-        ('/plus', 'Dubidu Plus'),
-        ('/rewards', 'Doobie Rewards'),
       ])
         GoRoute(
           path: path,

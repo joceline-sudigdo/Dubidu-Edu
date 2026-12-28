@@ -42,12 +42,13 @@ Future<bool> showConfirm(
   required String confirm,
   String cancel = 'Batal',
   bool destructive = false,
+  AlertKind kind = AlertKind.confirm,
 }) async =>
     await _showPopup<bool>(
       context,
       title,
       message,
-      AlertKind.confirm,
+      kind,
       (context) => [
         PrimaryButton(
           title: confirm,

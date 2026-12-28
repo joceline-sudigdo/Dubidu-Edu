@@ -5,6 +5,7 @@ import '../models/parent_home.dart';
 import '../models/registration.dart';
 import 'api_client.dart';
 import 'api_errors.dart';
+import 'fish_log.dart';
 import 'session.dart';
 
 /// Data akun orang tua yang sedang masuk. Dimuat ulang saat akunnya berganti.
@@ -105,8 +106,12 @@ class ParentHomeNotifier extends AsyncNotifier<ParentHome> {
         checkin: CheckinWeek(days: home.checkin.days, claimed: true),
       ),
     );
-    return data['pointsEarned'] as int;
+    final earned = data['pointsEarned'] as int;
+    ref.read(fishLogProvider.notifier).add('Check-in harian', earned);
+    return earned;
   }
+
+  void setPoints(int points) => _update((home) => home.copyWith(points: points));
 
   /// Tambah profil anak dari dalam aplikasi (khusus Dubidu Plus).
   Future<Child> addChild(ChildRegistration form) async {

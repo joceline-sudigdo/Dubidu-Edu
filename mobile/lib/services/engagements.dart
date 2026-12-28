@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/engagement.dart';
 import 'api_client.dart';
+import 'fish_log.dart';
 import 'session.dart';
 
 /// Semua pendampingan akun yang sedang masuk, terbaru lebih dulu.
@@ -80,7 +81,9 @@ class EngagementActions {
   Future<int?> claimReviewReward() async {
     try {
       final data = await _api.post('/missions/$_reviewMission/claim', const {});
-      return data['mission']['reward'] as int;
+      final reward = data['mission']['reward'] as int;
+      _ref.read(fishLogProvider.notifier).add('Beri ulasan teacher', reward);
+      return reward;
     } on Exception {
       return null; // ulasannya sendiri sudah terkirim
     }
