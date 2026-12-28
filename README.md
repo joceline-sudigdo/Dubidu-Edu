@@ -14,7 +14,7 @@ Backend dan web admin berasal dari proyek itu dan disesuaikan seperlunya; aplika
 | --- | --- | --- |
 | `backend/` | REST API dan database | Express 5, Prisma 7, PostgreSQL |
 | `admin/` | Web admin | Next.js 16 |
-| `mobile/` | Aplikasi orang tua, teacher, dan psikolog (tahap berikutnya) | Flutter |
+| `mobile/` | Aplikasi orang tua, teacher, dan psikolog | Flutter |
 
 ## Menjalankan backend
 
@@ -34,4 +34,12 @@ cd admin
 cp .env.example .env.local   # lalu isi nilainya
 npm install
 npm run dev
+```
+
+## Menjalankan aplikasi
+
+```bash
+cd mobile
+flutter pub get
+flutter run -d chrome
 ```

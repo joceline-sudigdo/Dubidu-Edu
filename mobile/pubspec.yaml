@@ -1,0 +1,72 @@
+name: dubidu
+description: "Aplikasi pendamping anak berkebutuhan khusus untuk orang tua, shadow teacher, dan psikolog."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.4
+
+dependencies:
+  cupertino_ui: ^1.1.8
+  flutter:
+    sdk: flutter
+  flutter_riverpod: ^3.5.0
+  flutter_web_plugins:
+    sdk: flutter
+  go_router: ^18.2.1
+  material_ui: ^1.1.0
+  shared_preferences: ^2.5.6
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.4
+  shared_preferences_platform_interface: ^2.4.2
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/avatars/
+    - assets/images/heroes/
+    - assets/images/icons/
+    - assets/images/mascot/
+    - assets/images/splash/
+    - assets/images/splash/onboarding/
+    - assets/images/splash/puzzles/
+  fonts:
+    - family: FredokaOne
+      fonts:
+        - asset: assets/fonts/FredokaOne_400Regular.ttf
+    - family: Poppins
+      fonts:
+        - asset: assets/fonts/Poppins_600SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Poppins_700Bold.ttf
+          weight: 700
+    - family: Lato
+      fonts:
+        - asset: assets/fonts/Lato_300Light.ttf
+          weight: 300
+        - asset: assets/fonts/Lato_400Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Lato_700Bold.ttf
+          weight: 700
+    - family: Feather
+      fonts:
+        - asset: assets/fonts/Feather.ttf
+    - family: MaterialCommunityIcons
+      fonts:
+        - asset: assets/fonts/MaterialCommunityIcons.ttf
+
+flutter_launcher_icons:
+  image_path: assets/launcher/icon.png
+  android: true
+  ios: true
+  remove_alpha_ios: true
+  adaptive_icon_background: assets/launcher/android-icon-background.png
+  adaptive_icon_foreground: assets/launcher/android-icon-foreground.png
+  adaptive_icon_monochrome: assets/launcher/android-icon-monochrome.png
+  web:
+    generate: true
+    image_path: assets/launcher/icon.png
