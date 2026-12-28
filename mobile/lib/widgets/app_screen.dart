@@ -223,18 +223,32 @@ class TabTitle extends StatelessWidget {
 }
 
 class SectionHeader extends StatelessWidget {
-  const SectionHeader(this.title, {super.key});
+  const SectionHeader(this.title, {super.key, this.right});
 
   final String title;
 
+  /// Keterangan atau tautan di kanan judul.
+  final Widget? right;
+
   @override
-  Widget build(BuildContext context) => Semantics(
-    header: true,
-    child: Padding(
-      padding: const EdgeInsets.only(top: 8),
+  Widget build(BuildContext context) {
+    final header = Semantics(
+      header: true,
       child: AppText(title, style: AppFonts.heading(18, height: 26)),
-    ),
-  );
+    );
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: right == null
+          ? header
+          : Row(
+              spacing: 8,
+              children: [
+                Expanded(child: header),
+                right!,
+              ],
+            ),
+    );
+  }
 }
 
 typedef _Puzzle = ({

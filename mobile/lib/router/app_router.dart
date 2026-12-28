@@ -3,6 +3,10 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../models/registration.dart';
+import '../screens/account/help_screen.dart';
+import '../screens/account/payment_methods_screen.dart';
+import '../screens/account/profile_screen.dart';
+import '../screens/account/settings_screen.dart';
 import '../screens/auth/child_data_screen.dart';
 import '../screens/auth/child_needs_screen.dart';
 import '../screens/auth/identity_screen.dart';
@@ -18,9 +22,14 @@ import '../screens/chat/chat_room_screen.dart';
 import '../screens/community/community_screen.dart';
 import '../screens/community/post_screen.dart';
 import '../screens/community/saved_posts_screen.dart';
+import '../screens/consultation/booking_screen.dart';
+import '../screens/consultation/observation_screen.dart';
+import '../screens/consultation/observations_screen.dart';
+import '../screens/consultation/psychologists_screen.dart';
 import '../screens/contract/contract_screen.dart';
 import '../screens/doobie/doobie_screen.dart';
 import '../screens/legal/legal_screen.dart';
+import '../screens/notification/notifications_screen.dart';
 import '../screens/onboarding/onboarding_screen.dart';
 import '../screens/parent/compare_teachers_screen.dart';
 import '../screens/parent/find_teacher_screen.dart';
@@ -192,16 +201,38 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => PaymentScreen(id: state.pathParameters['id']!),
       ),
       GoRoute(path: '/riwayat-transaksi', builder: (context, state) => const TransactionsScreen()),
+      GoRoute(path: '/notifikasi', builder: (context, state) => const NotificationsScreen()),
+      GoRoute(path: '/profil', builder: (context, state) => const ProfileScreen()),
+      GoRoute(path: '/pengaturan', builder: (context, state) => const SettingsScreen()),
+      GoRoute(path: '/bantuan', builder: (context, state) => const HelpScreen()),
+      GoRoute(
+        path: '/metode-pembayaran',
+        builder: (context, state) => ref.read(sessionProvider)?.role == UserRole.parent
+            ? const PaymentMethodsScreen()
+            : const PendingScreen(title: 'Rekening Pencairan'),
+      ),
+      GoRoute(path: '/konsultasi', builder: (context, state) => const PsychologistsScreen()),
+      // tautan notifikasi "hasil konsultasi sudah ada"
+      GoRoute(
+        path: '/konsultasi/:id',
+        redirect: (context, state) => '/observasi/${state.pathParameters['id']}',
+      ),
+      GoRoute(
+        path: '/pesan-konsultasi/:id',
+        builder: (context, state) => BookingScreen(psychologistId: state.pathParameters['id']!),
+      ),
+      GoRoute(path: '/observasi', builder: (context, state) => const ObservationsScreen()),
+      GoRoute(
+        path: '/observasi/:id',
+        builder: (context, state) => ObservationScreen(id: state.pathParameters['id']!),
+      ),
       // layar yang menyusul
       for (final (path, title) in const [
-        ('/konsultasi', 'Konsultasi Psikolog'),
-        ('/observasi/:id', 'Laporan Observasi'),
         ('/teacher/cari-anak', 'Cari Anak'),
         ('/teacher/ulasan', 'Ulasan'),
         ('/teacher/anak/:id', 'Profil Anak'),
         ('/teacher/laporan', 'Report Card'),
-        ('/notifikasi', 'Notifikasi'),
-        ('/profil', 'Profil'),
+        ('/psikolog/konsultasi/:id', 'Konsultasi'),
       ])
         GoRoute(
           path: path,
@@ -244,6 +275,10 @@ const _parentOnly = [
   '/report-card',
   '/growth-timeline',
   '/beri-ulasan',
+  '/profil',
+  '/konsultasi',
+  '/pesan-konsultasi/',
+  '/observasi',
 ];
 
 StatefulShellRoute _tabs(RoleTabs role) => StatefulShellRoute.indexedStack(

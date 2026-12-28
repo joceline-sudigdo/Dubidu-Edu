@@ -420,4 +420,13 @@ abstract final class Mci {
   static const phoneOff = IconData(0xf0def, fontFamily: _family);
   static const trendingDown = IconData(0xf0533, fontFamily: _family);
   static const videoOff = IconData(0xf0568, fontFamily: _family);
+  static const accountHeart = IconData(0xf0899, fontFamily: _family);
+  static const bankCheck = IconData(0xf1655, fontFamily: _family);
+  static const bankRemove = IconData(0xf0db2, fontFamily: _family);
+  static const bankTransferOut = IconData(0xf0a29, fontFamily: _family);
+  static const calendarCheck = IconData(0xf00ef, fontFamily: _family);
+  static const cashCheck = IconData(0xf14ee, fontFamily: _family);
+  static const fileDocument = IconData(0xf0219, fontFamily: _family);
+  static const fileDocumentEdit = IconData(0xf0dc8, fontFamily: _family);
+  static const handshake = IconData(0xf1218, fontFamily: _family);
 }

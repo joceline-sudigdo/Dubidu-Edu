@@ -87,6 +87,12 @@ class ChatThreads extends AsyncNotifier<List<ChatThread>> {
     }
   }
 
+  /// Kirim tulisan tanpa membuka ruang chatnya.
+  Future<void> sendText(String id, String text) async {
+    await _api.post('/conversations/$id/messages', {'type': 'TEXT', 'text': text});
+    await refresh();
+  }
+
   DateTime? clearedUntil(String id) => _cleared[id]?.until;
 
   void _clear(String id, ChatMessage last) {

@@ -33,8 +33,9 @@ void main() {
       expect(app.tokens.token, 'token');
 
       if (role == UserRole.parent) {
-        await tester.tap(find.bySemanticsLabel('Profil'));
+        app.go('/pengaturan');
         await tester.pumpAndSettle();
+        await tester.tapText('Keluar'); // lalu konfirmasi di bawah
       }
       await tester.tapText('Keluar');
       expect(app.path, '/login');

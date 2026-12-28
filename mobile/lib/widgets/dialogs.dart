@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/app_icons.dart';
 import '../theme/app_theme.dart';
 import 'app_text.dart';
+import 'app_text_field.dart';
 import 'primary_button.dart';
 import 'tappable.dart';
 
@@ -11,7 +12,8 @@ const _backdrop = Color(0x731E3250);
 enum AlertKind {
   info(Feather.info, AppColors.primarySoft, AppColors.primary),
   success(Feather.check, AppColors.greenSoft, AppColors.green),
-  confirm(Feather.helpCircle, AppColors.yellowSoft, AppColors.yellowDark);
+  confirm(Feather.helpCircle, AppColors.yellowSoft, AppColors.yellowDark),
+  edit(Feather.edit2, AppColors.primarySoft, AppColors.primary);
 
   const AlertKind(this.icon, this.background, this.foreground);
 
@@ -60,6 +62,110 @@ Future<bool> showConfirm(
     ) ??
     false;
 
+/// Popup isian satu kolom. `null` kalau dibatalkan. [validate] mengembalikan pesan salah.
+Future<String?> showPrompt(
+  BuildContext context, {
+  required String title,
+  required String label,
+  String message = '',
+  String initial = '',
+  String? placeholder,
+  String submit = 'Simpan',
+  bool password = false,
+  bool destructive = false,
+  TextInputType? keyboardType,
+  String? Function(String value)? validate,
+}) => _showPopup<String>(
+  context,
+  title,
+  message,
+  AlertKind.edit,
+  (context) => [
+    _PromptForm(
+      label: label,
+      initial: initial,
+      placeholder: placeholder,
+      submit: submit,
+      password: password,
+      destructive: destructive,
+      keyboardType: keyboardType,
+      validate: validate,
+    ),
+  ],
+);
+
+class _PromptForm extends StatefulWidget {
+  const _PromptForm({
+    required this.label,
+    required this.initial,
+    required this.placeholder,
+    required this.submit,
+    required this.password,
+    required this.destructive,
+    required this.keyboardType,
+    required this.validate,
+  });
+
+  final String label;
+  final String initial;
+  final String? placeholder;
+  final String submit;
+  final bool password;
+  final bool destructive;
+  final TextInputType? keyboardType;
+  final String? Function(String value)? validate;
+
+  @override
+  State<_PromptForm> createState() => _PromptFormState();
+}
+
+class _PromptFormState extends State<_PromptForm> {
+  late final _controller = TextEditingController(text: widget.initial);
+  String? _error;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    // kata sandi boleh diawali atau diakhiri spasi
+    final value = widget.password ? _controller.text : _controller.text.trim();
+    final error = widget.validate?.call(value);
+    if (error != null) return setState(() => _error = error);
+    Navigator.of(context).pop(value);
+  }
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: 10,
+    children: [
+      AppTextField(
+        label: widget.label,
+        controller: _controller,
+        placeholder: widget.placeholder,
+        password: widget.password,
+        keyboardType: widget.keyboardType,
+        textInputAction: TextInputAction.done,
+        error: _error,
+        onChanged: (_) {
+          if (_error != null) setState(() => _error = null);
+        },
+        onSubmitted: (_) => _submit(),
+      ),
+      const SizedBox(height: 2),
+      PrimaryButton(
+        title: widget.submit,
+        color: widget.destructive ? AppColors.red : AppColors.primary,
+        onPressed: _submit,
+      ),
+      SoftButton(title: 'Batal', onTap: () => Navigator.of(context).pop()),
+    ],
+  );
+}
+
 Future<T?> _showPopup<T>(
   BuildContext context,
   String title,
@@ -85,7 +191,8 @@ Future<T?> _showPopup<T>(
   pageBuilder: (context, _, _) => SafeArea(
     child: Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(28),
+        // naik saat keyboard terbuka
+        padding: const EdgeInsets.all(28) + MediaQuery.viewInsetsOf(context),
         child: Container(
           constraints: const BoxConstraints(maxWidth: 380),
           decoration: BoxDecoration(

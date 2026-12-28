@@ -58,7 +58,7 @@ class ApiClient {
 
   Future<dynamic> put(String path) => _send('PUT', path);
 
-  Future<dynamic> delete(String path) => _send('DELETE', path);
+  Future<dynamic> delete(String path, {Object? body}) => _send('DELETE', path, body: body);
 
   Future<dynamic> _send(String method, String path, {Object? body, bool retry = false}) async {
     final token = await tokens.read();

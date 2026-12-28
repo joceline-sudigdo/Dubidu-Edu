@@ -113,6 +113,8 @@ class ParentHomeNotifier extends AsyncNotifier<ParentHome> {
 
   void setPoints(int points) => _update((home) => home.copyWith(points: points));
 
+  void setUnread(int unread) => _update((home) => home.copyWith(unread: unread));
+
   /// Tambah profil anak dari dalam aplikasi (khusus Dubidu Plus).
   Future<Child> addChild(ChildRegistration form) async {
     // berkas diunggah dulu: kalau gagal, anaknya belum terlanjur dibuat

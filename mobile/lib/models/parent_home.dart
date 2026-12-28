@@ -89,13 +89,14 @@ class ParentHome {
 
   ParentHome copyWith({
     int? points,
+    int? unread,
     List<Child>? children,
     CheckinWeek? checkin,
     bool clearQuestion = false,
   }) => ParentHome(
     name: name,
     points: points ?? this.points,
-    unread: unread,
+    unread: unread ?? this.unread,
     plus: plus,
     children: children ?? this.children,
     question: clearQuestion ? null : question,
