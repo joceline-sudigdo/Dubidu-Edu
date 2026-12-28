@@ -2,12 +2,6 @@
 
 Aplikasi yang menghubungkan orang tua anak berkebutuhan khusus dengan *shadow teacher* dan psikolog.
 
-## Asal proyek
-
-DUBIDU pertama kali dibuat oleh tim yang sama untuk Hackathon INCEPTION (Oktober–November 2026) dengan
-aplikasi Expo/React Native. Repositori ini memindahkannya ke Flutter untuk Tech League 2026.
-Backend dan web admin berasal dari proyek itu dan disesuaikan seperlunya; aplikasinya ditulis ulang.
-
 ## Struktur
 
 | Folder | Isi | Teknologi |
