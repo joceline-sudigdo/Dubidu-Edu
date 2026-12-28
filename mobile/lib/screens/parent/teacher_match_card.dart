@@ -6,10 +6,9 @@ import '../../theme/app_theme.dart';
 import '../../utils/format.dart';
 import '../../widgets/app_text.dart';
 import '../../widgets/avatar.dart';
-import '../../widgets/chat_icon.dart';
 import '../../widgets/clay_card.dart';
+import '../../widgets/matching.dart';
 import '../../widgets/pill.dart';
-import '../../widgets/primary_button.dart';
 import '../../widgets/tappable.dart';
 
 class TeacherMatchCard extends StatelessWidget {
@@ -80,7 +79,14 @@ class TeacherMatchCard extends StatelessWidget {
                     ),
                   ),
                 ),
-                _buildActions(),
+                MatchActions(
+                  title: 'Connect',
+                  busyTitle: 'Menghubungkan...',
+                  connected: connected,
+                  connecting: connecting,
+                  onSkip: onSkip,
+                  onConnect: onConnect,
+                ),
               ],
             ),
           ),
@@ -104,39 +110,7 @@ class TeacherMatchCard extends StatelessWidget {
         alignment: Alignment.center,
         children: [
           Avatar(name: teacher.name, url: teacher.avatarUrl, size: 110, ring: Colors.white),
-          Positioned(
-            top: 14,
-            left: 14,
-            right: 14,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              spacing: 8,
-              children: [
-                Flexible(
-                  child: _Badge(
-                    label: '$match% Match',
-                    icon: Mci.starFourPoints,
-                    background: AppColors.primary,
-                    foreground: Colors.white,
-                    shadow: AppShadow.button,
-                  ),
-                ),
-                Flexible(
-                  child: Tappable(
-                    checked: comparing,
-                    onTap: onToggleCompare,
-                    child: _Badge(
-                      label: 'Bandingkan',
-                      icon: comparing ? Feather.checkSquare : Feather.square,
-                      background: comparing ? AppColors.primaryDark : Colors.white,
-                      foreground: comparing ? Colors.white : AppColors.primary,
-                      shadow: AppShadow.soft,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
+          MatchBadges(match: match, comparing: comparing, onToggleCompare: onToggleCompare),
         ],
       ),
     );
@@ -228,114 +202,6 @@ class TeacherMatchCard extends StatelessWidget {
           for (final reason in teacher.reasons.take(3))
             row(Feather.checkCircle, AppColors.green, reason, textColor: AppColors.text),
           if (teacher.caution case final caution?) row(Feather.info, AppColors.yellowDark, caution),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildActions() {
-    return Row(
-      spacing: 10,
-      children: [
-        Expanded(
-          child: SoftButton(
-            title: 'Skip',
-            icon: Feather.x,
-            height: 48,
-            onTap: connecting ? null : onSkip,
-          ),
-        ),
-        Expanded(
-          flex: 2,
-          child: Tappable(
-            onTap: connecting ? null : onConnect,
-            borderRadius: BorderRadius.circular(AppRadius.pill),
-            child: _buildConnect(),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildConnect() {
-    final color = connected ? AppColors.green : Colors.white;
-    return Opacity(
-      opacity: connecting ? 0.8 : 1,
-      child: Container(
-        height: 48,
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        decoration: BoxDecoration(
-          color: connected ? AppColors.greenSoft : AppColors.primary,
-          borderRadius: BorderRadius.circular(AppRadius.pill),
-          boxShadow: connected ? null : AppShadow.button,
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          spacing: 8,
-          children: [
-            if (connecting)
-              SizedBox.square(
-                dimension: 18,
-                child: CircularProgressIndicator(strokeWidth: 2, color: color),
-              )
-            else if (connected)
-              ChatIcon(size: 18, color: color)
-            else
-              Icon(Feather.send, size: 18, color: color),
-            Flexible(
-              child: AppText(
-                connecting
-                    ? 'Menghubungkan...'
-                    : connected
-                    ? 'Buka Chat'
-                    : 'Connect',
-                maxLines: 1,
-                style: AppFonts.bodyBold(15, color: color),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _Badge extends StatelessWidget {
-  const _Badge({
-    required this.label,
-    required this.icon,
-    required this.background,
-    required this.foreground,
-    required this.shadow,
-  });
-
-  final String label;
-  final IconData icon;
-  final Color background;
-  final Color foreground;
-  final List<BoxShadow> shadow;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(AppRadius.pill),
-        boxShadow: shadow,
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        spacing: 6,
-        children: [
-          Icon(icon, size: 16, color: foreground),
-          Flexible(
-            child: AppText(
-              label,
-              maxLines: 1,
-              style: AppFonts.bodyBold(14, height: 20, color: foreground),
-            ),
-          ),
         ],
       ),
     );

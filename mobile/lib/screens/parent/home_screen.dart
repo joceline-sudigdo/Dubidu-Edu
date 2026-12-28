@@ -15,6 +15,7 @@ import '../../widgets/app_screen.dart';
 import '../../widgets/app_text.dart';
 import '../../widgets/avatar.dart';
 import '../../widgets/checkin_card.dart';
+import '../../widgets/child_chip.dart';
 import '../../widgets/clay_card.dart';
 import '../../widgets/dialogs.dart';
 import '../../widgets/doobie_card.dart';
@@ -77,7 +78,7 @@ class _ParentHomeScreenState extends ConsumerState<ParentHomeScreen> {
           EdgeScroll(
             children: [
               for (final other in home.children)
-                _ChildChip(
+                ChildChip(
                   child: other,
                   selected: other == child,
                   onTap: () => setState(() => _childId = other.id),
@@ -186,40 +187,6 @@ class _Greeting extends ConsumerWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _ChildChip extends StatelessWidget {
-  const _ChildChip({required this.child, required this.selected, required this.onTap});
-
-  final Child child;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Tappable(
-      selected: selected,
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(4, 4, 14, 4),
-        decoration: BoxDecoration(
-          color: selected ? AppColors.primary : null,
-          borderRadius: BorderRadius.circular(AppRadius.pill),
-          boxShadow: selected ? AppShadow.button : null,
-        ),
-        child: Row(
-          spacing: 8,
-          children: [
-            BearAvatar(gender: child.gender, size: 30),
-            AppText(
-              child.name,
-              style: AppFonts.bodyBold(15, color: selected ? Colors.white : null),
-            ),
-          ],
-        ),
       ),
     );
   }

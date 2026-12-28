@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_icons.dart';
@@ -22,6 +23,7 @@ class AppTextField extends StatefulWidget {
     this.textCapitalization = TextCapitalization.none,
     this.textInputAction,
     this.autofillHints,
+    this.inputFormatters,
   });
 
   final String label;
@@ -41,6 +43,7 @@ class AppTextField extends StatefulWidget {
   final TextCapitalization textCapitalization;
   final TextInputAction? textInputAction;
   final Iterable<String>? autofillHints;
+  final List<TextInputFormatter>? inputFormatters;
 
   @override
   State<AppTextField> createState() => _AppTextFieldState();
@@ -95,6 +98,7 @@ class _AppTextFieldState extends State<AppTextField> {
                 widget.textInputAction ??
                 (widget.multiline ? TextInputAction.newline : TextInputAction.next),
             autofillHints: widget.autofillHints,
+            inputFormatters: widget.inputFormatters,
             minLines: widget.multiline ? 4 : null,
             maxLines: widget.multiline ? 8 : 1,
             maxLength: widget.maxLength,

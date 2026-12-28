@@ -11,6 +11,8 @@ import '../../services/engagements.dart';
 import '../../services/parent_home.dart';
 import '../../services/pdf.dart';
 import '../../services/reports.dart';
+import '../../services/session.dart';
+import '../../services/teacher_home.dart';
 import '../../theme/app_icons.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/format.dart';
@@ -124,12 +126,12 @@ class _ReportCardScreenState extends ConsumerState<ReportCardScreen> {
       );
     }
 
-    final child = ref
-        .watch(parentHomeProvider)
-        .value
-        ?.children
-        .where((child) => child.name == report.childName)
-        .firstOrNull;
+    // teacher membuka laporan yang ditulisnya sendiri
+    final parent = ref.watch(sessionProvider)?.role == UserRole.parent;
+    final children = parent
+        ? ref.watch(parentHomeProvider).value?.children
+        : ref.watch(teacherHomeProvider).value?.children;
+    final child = children?.where((child) => child.name == report.childName).firstOrNull;
     final summary = report.summary;
     return AppScreen(
       header: const ScreenHeader(title: 'Report Card'),
@@ -145,13 +147,14 @@ class _ReportCardScreenState extends ConsumerState<ReportCardScreen> {
               onTap: _exporting ? null : () => _export(report, child),
             ),
           ),
-          Expanded(
-            child: PrimaryButton(
-              title: 'Beri Ulasan',
-              leading: const Icon(Feather.edit3, size: 20, color: Colors.white),
-              onPressed: () => context.push('/beri-ulasan?laporan=${widget.id}'),
+          if (parent)
+            Expanded(
+              child: PrimaryButton(
+                title: 'Beri Ulasan',
+                leading: const Icon(Feather.edit3, size: 20, color: Colors.white),
+                onPressed: () => context.push('/beri-ulasan?laporan=${widget.id}'),
+              ),
             ),
-          ),
         ],
       ),
       children: [
@@ -662,7 +665,7 @@ class _GrowthCard extends ConsumerWidget {
                 ),
             ],
           ),
-          if (child != null)
+          if (child != null && ref.watch(sessionProvider)?.role == UserRole.parent)
             ArrowLink(
               'Lihat Growth Timeline Lengkap',
               size: 14,

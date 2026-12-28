@@ -12,7 +12,6 @@ import '../../widgets/app_screen.dart';
 import '../../widgets/app_text.dart';
 import '../../widgets/arrow_link.dart';
 import '../../widgets/avatar.dart';
-import '../../widgets/chat_icon.dart';
 import '../../widgets/clay_card.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/engagement_progress.dart';
@@ -20,7 +19,6 @@ import '../../widgets/on_visible.dart';
 import '../../widgets/pill.dart';
 import '../../widgets/primary_button.dart';
 import '../../widgets/segmented.dart';
-import '../../widgets/tappable.dart';
 
 /// Tab Riwayat orang tua: pendampingan yang berjalan dan pengajuan.
 class ParentHistoryScreen extends ConsumerStatefulWidget {
@@ -110,7 +108,7 @@ class _EngagementCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Engagement(:teacherName, :chatId) = engagement;
+    final Engagement(:teacherName) = engagement;
     return ClayCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -154,13 +152,13 @@ class _EngagementCard extends StatelessWidget {
             child: Column(
               spacing: 12,
               children: [
-                _Info(icon: Feather.user, label: 'Anak: ', value: engagement.childName),
-                _Info(
+                InfoLine(icon: Feather.user, label: 'Anak: ', value: engagement.childName),
+                InfoLine(
                   icon: Feather.calendar,
                   label: 'Sesi berikutnya: ',
                   value: engagement.nextSession ?? 'Belum dijadwalkan',
                 ),
-                _Info(
+                InfoLine(
                   icon: Feather.checkCircle,
                   value: '${engagement.done} dari ${engagement.total} sesi',
                   suffix: ' selesai (${engagement.phase})',
@@ -168,78 +166,11 @@ class _EngagementCard extends StatelessWidget {
               ],
             ),
           ),
-          Row(
-            children: [
-              const Expanded(
-                child: AppText('Progres Pendampingan', color: AppColors.textSecondary),
-              ),
-              AppText(
-                engagement.progressLabel,
-                style: AppFonts.bodyBold(16, color: AppColors.primary),
-              ),
-            ],
-          ),
-          EngagementProgress(engagement),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            spacing: 12,
-            children: [
-              if (chatId != null)
-                Tappable(
-                  label: 'Chat dengan $teacherName',
-                  onTap: () => context.push('/chat/$chatId'),
-                  borderRadius: BorderRadius.circular(26),
-                  child: const CircleAvatar(
-                    radius: 26,
-                    backgroundColor: AppColors.yellow,
-                    child: ChatIcon(size: 24, color: AppColors.text),
-                  ),
-                ),
-              Flexible(
-                child: ArrowLink(
-                  'Lihat Detail Kontrak',
-                  onTap: () => context.push('/kontrak/${engagement.id}'),
-                ),
-              ),
-            ],
-          ),
+          EngagementFooter(engagement, partner: teacherName),
         ],
       ),
     );
   }
-}
-
-class _Info extends StatelessWidget {
-  const _Info({required this.icon, required this.value, this.label = '', this.suffix = ''});
-
-  final IconData icon;
-  final String label;
-  final String value;
-  final String suffix;
-
-  @override
-  Widget build(BuildContext context) => Row(
-    spacing: 10,
-    children: [
-      CircleAvatar(
-        radius: 15,
-        backgroundColor: AppColors.primary,
-        child: Icon(icon, size: 15, color: Colors.white),
-      ),
-      Expanded(
-        child: Text.rich(
-          TextSpan(
-            text: label,
-            style: AppFonts.body(15),
-            children: [
-              TextSpan(text: value, style: AppFonts.bodyBold(15)),
-              TextSpan(text: suffix),
-            ],
-          ),
-        ),
-      ),
-    ],
-  );
 }
 
 class _ApplicationRow extends StatelessWidget {

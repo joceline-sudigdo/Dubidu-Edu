@@ -6,6 +6,7 @@ import '../models/notification.dart';
 import 'api_client.dart';
 import 'parent_home.dart';
 import 'session.dart';
+import 'teacher_home.dart';
 
 /// Notifikasi terbaru, dimuat ulang setiap halamannya dibuka.
 final notificationsProvider =
@@ -36,10 +37,13 @@ class NotificationsNotifier extends AsyncNotifier<List<AppNotification>> {
     final items = [for (final item in state.requireValue) matches(item) ? item.asRead() : item];
     state = AsyncData(items);
     // titik merah di lonceng beranda ikut hilang
-    if (ref.read(sessionProvider)?.role == UserRole.parent) {
-      ref
-          .read(parentHomeProvider.notifier)
-          .setUnread(items.where((notification) => notification.unread).length);
+    final unread = items.where((notification) => notification.unread).length;
+    switch (ref.read(sessionProvider)?.role) {
+      case UserRole.parent:
+        ref.read(parentHomeProvider.notifier).setUnread(unread);
+      case UserRole.teacher:
+        ref.read(teacherHomeProvider.notifier).setUnread(unread);
+      case UserRole.psychologist || null:
     }
     // gagal terkirim → muncul lagi sebagai belum dibaca saat dimuat ulang
     unawaited(ref.read(apiProvider).post(path, const {}).then((_) {}, onError: (_) {}));

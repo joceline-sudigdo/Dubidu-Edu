@@ -41,11 +41,24 @@ import '../screens/parent/report_card_screen.dart';
 import '../screens/parent/review_screen.dart';
 import '../screens/parent/teacher_profile_screen.dart';
 import '../screens/payment/payment_screen.dart';
+import '../screens/payment/payout_account_screen.dart';
+import '../screens/payment/payout_screen.dart';
 import '../screens/payment/transactions_screen.dart';
 import '../screens/pending_screen.dart';
 import '../screens/plus/plus_screen.dart';
 import '../screens/rewards/rewards_screen.dart';
 import '../screens/splash/splash_screen.dart';
+import '../screens/teacher/child_screen.dart';
+import '../screens/teacher/compare_children_screen.dart';
+import '../screens/teacher/daily_report_screen.dart';
+import '../screens/teacher/find_child_screen.dart';
+import '../screens/teacher/history_screen.dart';
+import '../screens/teacher/home_screen.dart';
+import '../screens/teacher/my_profile_screen.dart';
+import '../screens/teacher/report_screen.dart';
+import '../screens/teacher/request_screen.dart';
+import '../screens/teacher/reviews_screen.dart';
+import '../screens/teacher/schedule_screen.dart';
 import '../services/onboarding_storage.dart';
 import '../services/session.dart';
 import '../widgets/app_screen.dart';
@@ -209,7 +222,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/metode-pembayaran',
         builder: (context, state) => ref.read(sessionProvider)?.role == UserRole.parent
             ? const PaymentMethodsScreen()
-            : const PendingScreen(title: 'Rekening Pencairan'),
+            : const PayoutAccountScreen(),
       ),
       GoRoute(path: '/konsultasi', builder: (context, state) => const PsychologistsScreen()),
       // tautan notifikasi "hasil konsultasi sudah ada"
@@ -226,14 +239,36 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/observasi/:id',
         builder: (context, state) => ObservationScreen(id: state.pathParameters['id']!),
       ),
+      GoRoute(path: '/teacher/cari-anak', builder: (context, state) => const FindChildScreen()),
+      GoRoute(
+        path: '/teacher/bandingkan-anak',
+        builder: (context, state) => CompareChildrenScreen(
+          childIds: (state.uri.queryParameters['a'] ?? '', state.uri.queryParameters['b'] ?? ''),
+        ),
+      ),
+      GoRoute(
+        path: '/teacher/anak/:id',
+        builder: (context, state) => ChildScreen(id: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/teacher/permintaan/:id',
+        builder: (context, state) => RequestScreen(id: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/teacher/laporan',
+        builder: (context, state) =>
+            TeacherReportScreen(childId: state.uri.queryParameters['anak']),
+      ),
+      GoRoute(
+        path: '/teacher/laporan-harian',
+        builder: (context, state) =>
+            DailyReportScreen(sessionId: state.uri.queryParameters['sesi']),
+      ),
+      GoRoute(path: '/teacher/profil', builder: (context, state) => const MyProfileScreen()),
+      GoRoute(path: '/teacher/ulasan', builder: (context, state) => const ReviewsScreen()),
+      GoRoute(path: '/pencairan', builder: (context, state) => const PayoutScreen()),
       // layar yang menyusul
-      for (final (path, title) in const [
-        ('/teacher/cari-anak', 'Cari Anak'),
-        ('/teacher/ulasan', 'Ulasan'),
-        ('/teacher/anak/:id', 'Profil Anak'),
-        ('/teacher/laporan', 'Report Card'),
-        ('/psikolog/konsultasi/:id', 'Konsultasi'),
-      ])
+      for (final (path, title) in const [('/psikolog/konsultasi/:id', 'Konsultasi')])
         GoRoute(
           path: path,
           builder: (context, state) => PendingScreen(title: title),
@@ -260,9 +295,12 @@ String? _guard(String path, UserRole? role, {required bool hasAccountForm}) {
       ? RoleTabs.teacher
       : path.startsWith('/psikolog/')
       ? RoleTabs.psychologist
-      : RoleTabs.parent.paths.contains(path) || _parentOnly.any(path.startsWith)
+      : RoleTabs.parent.paths.contains(path) ||
+            path == '/report-card' ||
+            _parentOnly.any(path.startsWith)
       ? RoleTabs.parent
       : null;
+  if (path == '/pencairan' && role == UserRole.parent) return role.tabs.home;
   return owner == null || owner == role.tabs ? null : role.tabs.home;
 }
 
@@ -272,7 +310,6 @@ const _parentOnly = [
   '/profil-teacher/',
   '/bandingkan-teacher',
   '/tambah-anak',
-  '/report-card',
   '/growth-timeline',
   '/beri-ulasan',
   '/profil',
@@ -295,6 +332,9 @@ StatefulShellRoute _tabs(RoleTabs role) => StatefulShellRoute.indexedStack(
                 title: 'Jadwal',
               ),
               AppTab.riwayat when role == RoleTabs.parent => const ParentHistoryScreen(),
+              AppTab.beranda when role == RoleTabs.teacher => const TeacherHomeScreen(),
+              AppTab.jadwal when role == RoleTabs.teacher => const TeacherScheduleScreen(),
+              AppTab.riwayat when role == RoleTabs.teacher => const TeacherHistoryScreen(),
               AppTab.chat => const ChatListScreen(),
               AppTab.komunitas => const CommunityScreen(),
               _ => PendingScreen(title: tab.label),

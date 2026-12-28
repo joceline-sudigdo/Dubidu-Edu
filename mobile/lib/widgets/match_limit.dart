@@ -3,17 +3,19 @@ import 'dart:async';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../services/matching.dart';
-import '../../theme/app_icons.dart';
-import '../../theme/app_theme.dart';
-import '../../widgets/app_text.dart';
-import '../../widgets/primary_button.dart';
-import '../../widgets/tappable.dart';
+import '../services/matching.dart';
+import '../theme/app_icons.dart';
+import '../theme/app_theme.dart';
+import 'app_text.dart';
+import 'primary_button.dart';
+import 'tappable.dart';
 
 /// Jatah skip hari ini habis: hitung mundur sampai tengah malam dan tawaran Dubidu Plus.
 class MatchLimit extends StatefulWidget {
-  const MatchLimit({super.key, required this.onShowLast, this.onResetDemo});
+  const MatchLimit({super.key, required this.noun, required this.onShowLast, this.onResetDemo});
 
+  /// "teacher" atau "anak".
+  final String noun;
   final VoidCallback onShowLast;
 
   /// Khusus akun demo.
@@ -65,11 +67,14 @@ class _MatchLimitState extends State<MatchLimit> {
             child: Image.asset('assets/images/mascot/sleep.png', width: 170, height: 140),
           ),
           AppText(
-            'Sudah lihat $maxSkips teacher hari ini!',
+            'Sudah lihat $maxSkips ${widget.noun} hari ini!',
             textAlign: TextAlign.center,
             style: AppFonts.heading(28, height: 38),
           ),
-          const AppText('Guru baru akan muncul dalam:', color: AppColors.textSecondary),
+          AppText(
+            '${widget.noun == 'anak' ? 'Anak' : 'Guru'} baru akan muncul dalam:',
+            color: AppColors.textSecondary,
+          ),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 10),
             decoration: BoxDecoration(
@@ -88,10 +93,13 @@ class _MatchLimitState extends State<MatchLimit> {
           ),
           const SizedBox(height: 8),
           _buildPlus(context),
-          _Link('Lihat $maxSkips teacher terakhir', onTap: widget.onShowLast),
+          _Link('Lihat $maxSkips ${widget.noun} terakhir', onTap: widget.onShowLast),
           if (widget.onResetDemo case final reset?)
             _Link('Ulang demo skip', icon: Feather.rotateCcw, onTap: reset),
-          _Link('Kembali ke Beranda', onTap: () => context.go('/beranda')),
+          _Link(
+            'Kembali ke Beranda',
+            onTap: () => context.go(widget.noun == 'anak' ? '/teacher/beranda' : '/beranda'),
+          ),
         ],
       ),
     );
@@ -133,8 +141,8 @@ class _MatchLimitState extends State<MatchLimit> {
               ),
             ),
           ),
-          const AppText(
-            'Skip tanpa batas, kapan saja & hubungi lebih dari 1 teacher',
+          AppText(
+            'Skip tanpa batas, kapan saja & hubungi lebih dari 1 ${widget.noun}',
             textAlign: TextAlign.center,
             color: AppColors.primaryDark,
           ),

@@ -142,7 +142,10 @@ class SoftButton extends StatelessWidget {
             children: [
               if (icon != null) Icon(icon, size: 18, color: color),
               Flexible(
-                child: AppText(title, maxLines: 1, style: AppFonts.bodyBold(15, color: color)),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: AppText(title, maxLines: 1, style: AppFonts.bodyBold(15, color: color)),
+                ),
               ),
             ],
           ),

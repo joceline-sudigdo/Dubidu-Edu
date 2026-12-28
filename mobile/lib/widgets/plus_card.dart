@@ -14,6 +14,12 @@ const List<PlusHighlight> parentPlusHighlights = [
   (Feather.heart, 'Diskon 20%'),
 ];
 
+const List<PlusHighlight> teacherPlusHighlights = [
+  (Feather.repeat, 'Unlimited skip'),
+  (Feather.trendingUp, 'Boost profil'),
+  (Feather.percent, 'Komisi 5%'),
+];
+
 /// Warna emas khas Dubidu Plus.
 const plusGold = Color(0xFF8A6A0C);
 

@@ -13,6 +13,7 @@ import '../../services/api_errors.dart';
 import '../../services/parent_home.dart';
 import '../../services/payments.dart';
 import '../../services/session.dart';
+import '../../services/teacher_home.dart';
 import '../../theme/app_icons.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/format.dart';
@@ -108,7 +109,9 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
     ref.listen(_bill, (previous, next) {
       final paid = next.value?.payment.status == PaymentStatus.paid;
       if (paid && previous?.value?.payment.status != PaymentStatus.paid) {
-        ref.invalidate(parentHomeProvider); // status Plus di beranda
+        ref
+          ..invalidate(parentHomeProvider)
+          ..invalidate(teacherHomeProvider); // status Plus di beranda
       }
     });
     final async = ref.watch(_bill);

@@ -73,6 +73,8 @@ Future<String?> showPrompt(
   String submit = 'Simpan',
   bool password = false,
   bool destructive = false,
+  bool multiline = false,
+  int? maxLength,
   TextInputType? keyboardType,
   String? Function(String value)? validate,
 }) => _showPopup<String>(
@@ -88,6 +90,8 @@ Future<String?> showPrompt(
       submit: submit,
       password: password,
       destructive: destructive,
+      multiline: multiline,
+      maxLength: maxLength,
       keyboardType: keyboardType,
       validate: validate,
     ),
@@ -102,6 +106,8 @@ class _PromptForm extends StatefulWidget {
     required this.submit,
     required this.password,
     required this.destructive,
+    required this.multiline,
+    required this.maxLength,
     required this.keyboardType,
     required this.validate,
   });
@@ -112,6 +118,8 @@ class _PromptForm extends StatefulWidget {
   final String submit;
   final bool password;
   final bool destructive;
+  final bool multiline;
+  final int? maxLength;
   final TextInputType? keyboardType;
   final String? Function(String value)? validate;
 
@@ -147,8 +155,10 @@ class _PromptFormState extends State<_PromptForm> {
         controller: _controller,
         placeholder: widget.placeholder,
         password: widget.password,
+        multiline: widget.multiline,
+        maxLength: widget.maxLength,
         keyboardType: widget.keyboardType,
-        textInputAction: TextInputAction.done,
+        textInputAction: widget.multiline ? null : TextInputAction.done,
         error: _error,
         onChanged: (_) {
           if (_error != null) setState(() => _error = null);

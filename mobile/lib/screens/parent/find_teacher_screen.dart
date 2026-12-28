@@ -7,23 +7,16 @@ import 'package:material_ui/material_ui.dart';
 import '../../models/child.dart';
 import '../../models/skill.dart';
 import '../../models/teacher.dart';
-import '../../models/tone.dart';
 import '../../services/api_errors.dart';
 import '../../services/matching.dart';
 import '../../services/parent_home.dart';
-import '../../theme/app_icons.dart';
-import '../../theme/app_theme.dart';
 import '../../widgets/app_screen.dart';
-import '../../widgets/app_text.dart';
 import '../../widgets/child_switcher.dart';
-import '../../widgets/clay_card.dart';
 import '../../widgets/dialogs.dart';
 import '../../widgets/empty_state.dart';
-import '../../widgets/pill.dart';
-import '../../widgets/primary_button.dart';
-import '../../widgets/tappable.dart';
+import '../../widgets/match_limit.dart';
+import '../../widgets/matching.dart';
 import 'connect_teacher.dart';
-import 'match_limit.dart';
 import 'teacher_match_card.dart';
 
 /// Lima teacher paling cocok untuk anak yang dipilih.
@@ -35,8 +28,6 @@ class FindTeacherScreen extends ConsumerStatefulWidget {
 }
 
 class _FindTeacherScreenState extends ConsumerState<FindTeacherScreen> {
-  static const _leaveDuration = Duration(milliseconds: 250);
-
   String? _childId;
   List<String> _compare = const [];
 
@@ -99,7 +90,7 @@ class _FindTeacherScreenState extends ConsumerState<FindTeacherScreen> {
   Future<void> _skip(Child child, Teacher teacher) async {
     if (!_leaving.add(teacher.id)) return;
     setState(() => _compare = [..._compare]..remove(teacher.id));
-    await Future<void>.delayed(_leaveDuration);
+    await Future<void>.delayed(matchLeaveDuration);
     if (!mounted) return;
     try {
       final skipped = _matching.skip(child, teacher);
@@ -181,7 +172,11 @@ class _FindTeacherScreenState extends ConsumerState<FindTeacherScreen> {
       return AppScreen(
         header: header,
         children: [
-          MatchLimit(onShowLast: () => setState(() => _showLast = true), onResetDemo: resetDemo),
+          MatchLimit(
+            noun: 'teacher',
+            onShowLast: () => setState(() => _showLast = true),
+            onResetDemo: resetDemo,
+          ),
         ],
       );
     }
@@ -189,10 +184,25 @@ class _FindTeacherScreenState extends ConsumerState<FindTeacherScreen> {
     final teachers = matching.shown[child.id];
     return AppScreen(
       header: header,
-      footer: _compare.isEmpty ? null : _buildCompareBar(child),
+      footer: _compare.isEmpty
+          ? null
+          : CompareBar(
+              count: _compare.length,
+              noun: 'teacher',
+              onCompare: () => context.push(
+                '/bandingkan-teacher?a=${_compare[0]}&b=${_compare[1]}&child=${child.id}',
+              ),
+            ),
       children: [
         ChildSwitcher(value: child, children: home.children, onChanged: _changeChild),
-        _Intro(child: child, skipsLeft: skipsLeft, onResetDemo: resetDemo),
+        MatchIntro(
+          title: '$matchCount teacher paling cocok untuk ${child.name}',
+          text:
+              'Dipilih berdasarkan kebutuhan ${joinSkills(child.needs)}, rating, dan lokasi '
+              '(${child.city}).',
+          skipsLeft: skipsLeft,
+          onResetDemo: resetDemo,
+        ),
         if (teachers == null)
           LoadState(error: _error, onRetry: () => _load(child))
         else if (teachers.isEmpty)
@@ -202,10 +212,9 @@ class _FindTeacherScreenState extends ConsumerState<FindTeacherScreen> {
           )
         else
           for (final teacher in teachers)
-            _CardMotion(
+            MatchCardMotion(
               key: ValueKey(teacher.id),
               leaving: _leaving.contains(teacher.id),
-              duration: _leaveDuration,
               child: TeacherMatchCard(
                 teacher: teacher,
                 match: matching.score(teacher, child),
@@ -220,152 +229,6 @@ class _FindTeacherScreenState extends ConsumerState<FindTeacherScreen> {
               ),
             ),
       ],
-    );
-  }
-
-  Widget _buildCompareBar(Child child) {
-    final ready = _compare.length == 2;
-    return LayoutBuilder(
-      builder: (context, constraints) => Row(
-        spacing: 12,
-        children: [
-          Expanded(
-            child: AppText(
-              ready ? '2 teacher siap dibandingkan' : 'Pilih 1 teacher lagi untuk dibandingkan',
-              variant: AppTextVariant.caption,
-            ),
-          ),
-          ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: constraints.maxWidth * 0.6),
-            child: IntrinsicWidth(
-              child: PrimaryButton(
-                title: 'Bandingkan (${_compare.length}/2)',
-                icon: Feather.barChart2,
-                onPressed: ready
-                    ? () => context.push(
-                        '/bandingkan-teacher?a=${_compare[0]}&b=${_compare[1]}&child=${child.id}',
-                      )
-                    : null,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Intro extends StatelessWidget {
-  const _Intro({required this.child, required this.skipsLeft, required this.onResetDemo});
-
-  final Child child;
-  final int? skipsLeft;
-  final VoidCallback? onResetDemo;
-
-  @override
-  Widget build(BuildContext context) {
-    final left = skipsLeft;
-    return ClayCard.tone(
-      Tone.blue,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 8,
-        children: [
-          AppText(
-            '$matchCount teacher paling cocok untuk ${child.name}',
-            style: AppFonts.heading(17, height: 24),
-          ),
-          AppText(
-            'Dipilih berdasarkan kebutuhan ${joinSkills(child.needs)}, rating, dan lokasi '
-            '(${child.city}).',
-            variant: AppTextVariant.caption,
-            color: AppColors.text,
-          ),
-          Padding(
-            padding: const EdgeInsets.only(top: 4),
-            child: Wrap(
-              spacing: 10,
-              runSpacing: 8,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                Pill(
-                  left == null ? 'Skip tanpa batas · Plus' : 'Sisa skip hari ini: $left/$maxSkips',
-                  tone: left == null || left > 1 ? Tone.blue : Tone.red,
-                  icon: Feather.refreshCw,
-                  background: Colors.white,
-                ),
-                const Row(
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: 4,
-                  children: [
-                    Icon(Feather.barChart2, size: 14, color: AppColors.primaryDark),
-                    Flexible(
-                      child: AppText(
-                        'Centang 2 untuk bandingkan',
-                        variant: AppTextVariant.caption,
-                        color: AppColors.primaryDark,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          if (onResetDemo != null)
-            Tappable(
-              onTap: onResetDemo,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 4),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: 6,
-                  children: [
-                    const Icon(Feather.rotateCcw, size: 14, color: AppColors.primary),
-                    AppText(
-                      'Ulang demo skip',
-                      style: AppFonts.bodyBold(13, height: 18, color: AppColors.primary),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Kartu muncul perlahan, dan saat di-skip bergeser ke kiri sambil menutup ruangnya.
-class _CardMotion extends StatelessWidget {
-  const _CardMotion({
-    super.key,
-    required this.leaving,
-    required this.duration,
-    required this.child,
-  });
-
-  final bool leaving;
-  final Duration duration;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return TweenAnimationBuilder(
-      tween: Tween(begin: 0.0, end: 1.0),
-      duration: const Duration(milliseconds: 350),
-      builder: (context, opacity, child) => Opacity(opacity: opacity, child: child),
-      child: AnimatedAlign(
-        alignment: Alignment.topCenter,
-        heightFactor: leaving ? 0 : 1,
-        duration: duration,
-        curve: Curves.easeInOut,
-        child: AnimatedSlide(
-          offset: Offset(leaving ? -1.2 : 0, 0),
-          duration: duration,
-          curve: Curves.easeIn,
-          child: AnimatedOpacity(opacity: leaving ? 0 : 1, duration: duration, child: child),
-        ),
-      ),
     );
   }
 }

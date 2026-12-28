@@ -1,7 +1,14 @@
 import 'package:cross_file/cross_file.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-enum Gender { male, female }
+enum Gender {
+  male('Laki-laki'),
+  female('Perempuan');
+
+  const Gender(this.label);
+
+  final String label;
+}
 
 enum SchoolLevel {
   tk('TK'),

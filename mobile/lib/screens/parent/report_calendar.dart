@@ -16,10 +16,10 @@ import '../../widgets/avatar.dart';
 import '../../widgets/child_switcher.dart';
 import '../../widgets/clay_card.dart';
 import '../../widgets/empty_state.dart';
+import '../../widgets/month_calendar.dart';
 import '../../widgets/on_visible.dart';
 import '../../widgets/pill.dart';
 import '../../widgets/primary_button.dart';
-import '../../widgets/tappable.dart';
 import 'add_child.dart';
 
 /// Kalender sesi anak beserta ringkasan laporannya. Dipakai tab Jadwal dan halaman Report Card.
@@ -101,10 +101,17 @@ class _ReportCalendarScreenState extends ConsumerState<ReportCalendarScreen> {
     final month = _month ?? DateTime(latest.year, latest.month);
     final report = reports.where((report) => report.date == date).firstOrNull;
     return [
-      _MonthCard(
+      MonthCalendar(
         month: month,
         selected: date,
-        reports: {for (final report in reports.reversed) report.date: report},
+        marks: {
+          for (final report in reports.reversed)
+            report.date: (
+              filled: false,
+              dot: report.needsAttention ? AppColors.red : AppColors.green,
+              label: report.needsAttention ? 'laporan perlu perhatian' : 'ada laporan',
+            ),
+        },
         onMonth: (month) => setState(() => _month = month),
         onSelect: (date) => setState(() {
           _date = date;
@@ -115,9 +122,9 @@ class _ReportCalendarScreenState extends ConsumerState<ReportCalendarScreen> {
         spacing: 8,
         runSpacing: 8,
         children: [
-          _Legend(color: AppColors.green, label: 'Laporan Tersedia'),
-          _Legend(color: AppColors.red, label: 'Perlu Perhatian'),
-          _Legend(color: AppColors.yellow, label: 'Hari Ini', ring: true),
+          CalendarLegend(color: AppColors.green, label: 'Laporan Tersedia'),
+          CalendarLegend(color: AppColors.red, label: 'Perlu Perhatian'),
+          CalendarLegend(color: AppColors.yellow, label: 'Hari Ini', ring: true),
         ],
       ),
       Row(
@@ -134,237 +141,6 @@ class _ReportCalendarScreenState extends ConsumerState<ReportCalendarScreen> {
         _SessionCard(report),
     ];
   }
-}
-
-class _MonthCard extends StatelessWidget {
-  const _MonthCard({
-    required this.month,
-    required this.selected,
-    required this.reports,
-    required this.onMonth,
-    required this.onSelect,
-  });
-
-  final DateTime month;
-  final DateTime selected;
-  final Map<DateTime, SessionReport> reports;
-  final ValueChanged<DateTime> onMonth;
-  final ValueChanged<DateTime> onSelect;
-
-  static const _weekdays = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
-
-  @override
-  Widget build(BuildContext context) {
-    final today = DateUtils.dateOnly(DateTime.now());
-    // kolom pertama hari Minggu
-    final offset = month.weekday % 7;
-    final weeks = ((offset + DateUtils.getDaysInMonth(month.year, month.month)) / 7).ceil();
-
-    return ClayCard(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        children: [
-          Row(
-            spacing: 10,
-            children: [
-              Expanded(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: AppText('${monthName(month)} ${month.year}', style: AppFonts.heading(22)),
-                ),
-              ),
-              for (final (icon, label, delta) in const [
-                (Feather.chevronLeft, 'Bulan sebelumnya', -1),
-                (Feather.chevronRight, 'Bulan berikutnya', 1),
-              ])
-                Tappable(
-                  label: label,
-                  onTap: () => onMonth(DateTime(month.year, month.month + delta)),
-                  child: CircleAvatar(
-                    radius: 20,
-                    backgroundColor: AppColors.primarySoft,
-                    child: Icon(icon, size: 20, color: AppColors.text),
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          ExcludeSemantics(
-            child: Row(
-              children: [
-                for (final (i, day) in _weekdays.indexed)
-                  Expanded(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: AppText(
-                        day,
-                        style: AppFonts.body(
-                          13,
-                          color: i == 0 ? AppColors.red : AppColors.textSecondary,
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 8),
-          for (var week = 0; week < weeks; week++)
-            Row(
-              children: [
-                for (var weekday = 0; weekday < 7; weekday++)
-                  Expanded(
-                    child: AspectRatio(
-                      aspectRatio: 0.9,
-                      child: Builder(
-                        builder: (context) {
-                          final date = DateTime(
-                            month.year,
-                            month.month,
-                            week * 7 + weekday + 1 - offset,
-                          );
-                          if (date.month != month.month) return _OutsideDay(date.day);
-                          return _Day(
-                            date: date,
-                            report: reports[date],
-                            selected: date == selected,
-                            today: date == today,
-                            onTap: () => onSelect(date),
-                          );
-                        },
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _OutsideDay extends StatelessWidget {
-  const _OutsideDay(this.day);
-
-  final int day;
-
-  @override
-  Widget build(BuildContext context) => ExcludeSemantics(
-    child: Center(
-      child: AppText('$day', style: AppFonts.body(13, color: AppColors.textMuted)),
-    ),
-  );
-}
-
-class _Day extends StatelessWidget {
-  const _Day({
-    required this.date,
-    required this.report,
-    required this.selected,
-    required this.today,
-    required this.onTap,
-  });
-
-  final DateTime date;
-  final SessionReport? report;
-  final bool selected;
-  final bool today;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final report = this.report;
-    final edge = today
-        ? AppColors.yellow
-        : selected
-        ? AppColors.primaryDark
-        : AppColors.blueMid;
-    final side = today ? BorderSide(color: edge, width: 2) : BorderSide.none;
-    return Padding(
-      padding: const EdgeInsets.all(3),
-      child: Tappable(
-        label: [
-          formatLongDate(date),
-          if (today) 'hari ini',
-          if (report != null) report.needsAttention ? 'laporan perlu perhatian' : 'ada laporan',
-        ].join(', '),
-        selected: selected,
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
-        child: Container(
-          decoration: BoxDecoration(
-            color: selected ? AppColors.primary : AppColors.primarySoft,
-            borderRadius: BorderRadius.circular(14),
-            border: Border(
-              top: side,
-              left: side,
-              right: side,
-              bottom: BorderSide(color: edge, width: 3),
-            ),
-          ),
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: AppText(
-                  '${date.day}',
-                  style: AppFonts.bodyBold(15, color: selected ? Colors.white : null),
-                ),
-              ),
-              if (report != null)
-                Positioned(
-                  bottom: 3,
-                  child: CircleAvatar(
-                    radius: 3,
-                    backgroundColor: report.needsAttention
-                        ? AppColors.red
-                        : selected
-                        ? Colors.white
-                        : AppColors.green,
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _Legend extends StatelessWidget {
-  const _Legend({required this.color, required this.label, this.ring = false});
-
-  final Color color;
-  final String label;
-  final bool ring;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-    decoration: BoxDecoration(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(AppRadius.pill),
-      boxShadow: AppShadow.soft,
-    ),
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      spacing: 6,
-      children: [
-        Container(
-          width: 10,
-          height: 10,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: ring ? null : color,
-            border: ring ? Border.all(color: color, width: 2) : null,
-          ),
-        ),
-        AppText(label, style: AppFonts.bodyBold(12)),
-      ],
-    ),
-  );
 }
 
 class _SessionCard extends ConsumerWidget {

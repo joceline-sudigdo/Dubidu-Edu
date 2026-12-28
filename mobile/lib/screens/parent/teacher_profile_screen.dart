@@ -25,7 +25,7 @@ import '../../widgets/icon_button.dart';
 import '../../widgets/pill.dart';
 import '../../widgets/primary_button.dart';
 import '../../widgets/report_content.dart';
-import '../../widgets/stars.dart';
+import '../../widgets/review_card.dart';
 import 'add_child.dart';
 import 'connect_teacher.dart';
 import 'share_teacher.dart';
@@ -281,7 +281,7 @@ class _TeacherProfileScreenState extends ConsumerState<TeacherProfileScreen> {
         ),
       ];
     }
-    return [for (final review in reviews) _ReviewCard(review)];
+    return [for (final review in reviews) ReviewCard(review)];
   }
 }
 
@@ -456,38 +456,6 @@ class _InfoRow extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _ReviewCard extends StatelessWidget {
-  const _ReviewCard(this.review);
-
-  final TeacherReview review;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = review.text ?? '';
-    return ClayCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 10,
-        children: [
-          Row(
-            spacing: 12,
-            children: [
-              Avatar(name: review.name, url: review.avatarUrl, size: 40),
-              Expanded(child: AppText(review.name, maxLines: 1, style: AppFonts.bodyBold(15))),
-              Stars(review.rating),
-            ],
-          ),
-          if (text.isNotEmpty)
-            AppText(
-              '“$text”',
-              style: AppFonts.body(15, height: 22).copyWith(fontStyle: FontStyle.italic),
-            ),
-        ],
       ),
     );
   }

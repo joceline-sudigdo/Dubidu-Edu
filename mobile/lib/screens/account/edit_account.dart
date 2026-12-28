@@ -48,7 +48,7 @@ Future<void> editContact(BuildContext context, WidgetRef ref, ContactKind kind) 
     validate: (value) => value.isEmpty ? 'Kata sandi wajib diisi.' : null,
   );
   if (password == null || !context.mounted) return;
-  await _save(
+  await saveChange(
     context,
     () => ref.read(accountActionsProvider).changeContact(contact, password),
     done: '${kind.title} berhasil diganti',
@@ -66,7 +66,7 @@ Future<void> editDomicile(BuildContext context, WidgetRef ref) async {
     validate: (value) => requiredError(value, 'Domisili', min: 3),
   );
   if (domicile == null || !context.mounted) return;
-  await _save(
+  await saveChange(
     context,
     () => ref.read(accountActionsProvider).changeDomicile(domicile),
     done: 'Domisili tersimpan',
@@ -82,7 +82,7 @@ Future<void> editPhoto(
 }) async {
   final photo = (await pickPhotos(context, ref)).firstOrNull;
   if (photo == null || !context.mounted) return;
-  await _save(
+  await saveChange(
     context,
     () async {
       onUploading(true);
@@ -98,7 +98,7 @@ Future<void> editPhoto(
   );
 }
 
-Future<void> _save(
+Future<void> saveChange(
   BuildContext context,
   Future<void> Function() action, {
   required String done,

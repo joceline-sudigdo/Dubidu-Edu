@@ -32,7 +32,7 @@ void main() {
       expect(app.path, home);
       expect(app.tokens.token, 'token');
 
-      if (role == UserRole.parent) {
+      if (role != UserRole.psychologist) {
         app.go('/pengaturan');
         await tester.pumpAndSettle();
         await tester.tapText('Keluar'); // lalu konfirmasi di bawah

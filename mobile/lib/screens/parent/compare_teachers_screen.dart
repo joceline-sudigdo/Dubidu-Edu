@@ -17,13 +17,11 @@ import '../../widgets/app_text.dart';
 import '../../widgets/avatar.dart';
 import '../../widgets/chat_icon.dart';
 import '../../widgets/clay_card.dart';
+import '../../widgets/compare.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/pill.dart';
 import '../../widgets/primary_button.dart';
 import 'connect_teacher.dart';
-
-const _colorA = AppColors.primary;
-const _colorB = AppColors.yellow;
 
 /// Dua teacher berdampingan, dengan rekomendasi untuk anak yang dipilih.
 class CompareTeachersScreen extends ConsumerStatefulWidget {
@@ -99,51 +97,18 @@ class _CompareTeachersScreenState extends ConsumerState<CompareTeachersScreen> {
     final matchB = matching.score(b, child);
     final best = matchA == matchB ? (a.rating >= b.rating ? a : b) : (matchA > matchB ? a : b);
 
-    List<Skill> wins(Teacher winner, Teacher other) => [
-      for (final skill in Skill.values)
-        if (winner.skills[skill]! - other.skills[skill]! >= 5) skill,
-    ];
-
     return AppScreen(
       header: header,
       children: [
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 8,
-            children: [
-              Expanded(
-                child: _Head(teacher: a, match: matchA, color: _colorA),
-              ),
-              Center(
-                child: CircleAvatar(
-                  radius: 18,
-                  backgroundColor: AppColors.primaryDark,
-                  child: AppText('VS', style: AppFonts.heading(13, color: Colors.white)),
-                ),
-              ),
-              Expanded(
-                child: _Head(teacher: b, match: matchB, color: _colorB),
-              ),
-            ],
-          ),
+        ComparePair(_head(a, matchA, compareColorA), _head(b, matchB, compareColorB), versus: true),
+        CompareRecommendation(
+          name: withoutTitle(best.name),
+          reason:
+              'lebih cocok untuk ${child.name} dengan kecocokan ${math.max(matchA, matchB)}%, '
+              'terutama di ${joinSkills(child.needs)}.',
         ),
-        _Recommendation(teacher: best, child: child, match: math.max(matchA, matchB)),
         const SectionHeader('Keunggulan Masing-masing'),
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 10,
-            children: [
-              Expanded(
-                child: _Wins(teacher: a, wins: wins(a, b), color: _colorA),
-              ),
-              Expanded(
-                child: _Wins(teacher: b, wins: wins(b, a), color: _colorB),
-              ),
-            ],
-          ),
-        ),
+        ComparePair(_wins(a, b, compareColorA), _wins(b, a, compareColorB)),
         const SectionHeader('Kompetensi'),
         ClayCard(
           child: Column(
@@ -154,10 +119,10 @@ class _CompareTeachersScreenState extends ConsumerState<CompareTeachersScreen> {
                 spacing: 20,
                 children: [
                   Flexible(
-                    child: _Legend(color: _colorA, label: firstName(a.name)),
+                    child: _Legend(color: compareColorA, label: firstName(a.name)),
                   ),
                   Flexible(
-                    child: _Legend(color: _colorB, label: firstName(b.name)),
+                    child: _Legend(color: compareColorB, label: firstName(b.name)),
                   ),
                 ],
               ),
@@ -177,12 +142,12 @@ class _CompareTeachersScreenState extends ConsumerState<CompareTeachersScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
           child: Column(
             children: [
-              _StatRow('Rating', a.rating, b.rating, (value) => value.toStringAsFixed(1)),
-              _StatRow('Ulasan', a.reviews, b.reviews, (value) => '$value'),
-              _StatRow('Pengalaman', a.experience, b.experience, (value) => '$value thn'),
-              _StatRow('Sesi Selesai', a.sessions, b.sessions, (value) => '$value'),
-              _StatRow('Respons', a.responseRate, b.responseRate, (value) => '$value%'),
-              _StatRow(
+              CompareStat('Rating', a.rating, b.rating, (value) => value.toStringAsFixed(1)),
+              CompareStat('Ulasan', a.reviews, b.reviews, (value) => '$value'),
+              CompareStat('Pengalaman', a.experience, b.experience, (value) => '$value thn'),
+              CompareStat('Sesi Selesai', a.sessions, b.sessions, (value) => '$value'),
+              CompareStat('Respons', a.responseRate, b.responseRate, (value) => '$value%'),
+              CompareStat(
                 'Harga',
                 a.price,
                 b.price,
@@ -196,7 +161,7 @@ class _CompareTeachersScreenState extends ConsumerState<CompareTeachersScreen> {
         Row(
           spacing: 10,
           children: [
-            for (final (teacher, color) in [(a, _colorA), (b, AppColors.primaryDark)])
+            for (final (teacher, color) in [(a, compareColorA), (b, AppColors.primaryDark)])
               Expanded(
                 child: _ConnectButton(
                   teacher: teacher,
@@ -210,6 +175,23 @@ class _CompareTeachersScreenState extends ConsumerState<CompareTeachersScreen> {
       ],
     );
   }
+
+  Widget _head(Teacher teacher, int match, Color color) => CompareHead(
+    avatar: Avatar(name: teacher.name, url: teacher.avatarUrl, size: 64, ring: color),
+    name: teacher.name,
+    match: match,
+    color: color,
+  );
+
+  Widget _wins(Teacher teacher, Teacher other, Color color) => CompareWins(
+    title: '${firstName(teacher.name)} lebih jago di',
+    empty: 'Kompetensi relatif setara',
+    wins: [
+      for (final skill in Skill.values)
+        if (teacher.skills[skill]! - other.skills[skill]! >= 5) skill.label,
+    ],
+    color: color,
+  );
 }
 
 class _ConnectButton extends StatelessWidget {
@@ -233,137 +215,6 @@ class _ConnectButton extends StatelessWidget {
     color: color,
     onPressed: onPressed,
   );
-}
-
-class _Head extends StatelessWidget {
-  const _Head({required this.teacher, required this.match, required this.color});
-
-  final Teacher teacher;
-  final int match;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return ClayCard(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 18),
-      edge: color,
-      edgeWidth: const EdgeInsets.fromLTRB(2, 2, 2, 4),
-      child: Column(
-        spacing: 8,
-        children: [
-          Avatar(name: teacher.name, url: teacher.avatarUrl, size: 64, ring: color),
-          AppText(
-            teacher.name,
-            maxLines: 2,
-            textAlign: TextAlign.center,
-            style: AppFonts.headingSemiBold(14, height: 19),
-          ),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-            decoration: BoxDecoration(
-              color: color,
-              borderRadius: BorderRadius.circular(AppRadius.pill),
-            ),
-            child: AppText(
-              '$match% Match',
-              style: AppFonts.bodyBold(
-                13,
-                // putih di atas kuning tidak terbaca
-                color: color == _colorB ? AppColors.text : Colors.white,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Recommendation extends StatelessWidget {
-  const _Recommendation({required this.teacher, required this.child, required this.match});
-
-  final Teacher teacher;
-  final Child child;
-  final int match;
-
-  @override
-  Widget build(BuildContext context) {
-    return ClayCard.tone(
-      Tone.green,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 8,
-        children: [
-          Row(
-            spacing: 6,
-            children: [
-              const Icon(Mci.starFourPoints, size: 20, color: AppColors.green),
-              Expanded(
-                child: AppText(
-                  'Rekomendasi Dubidu',
-                  style: AppFonts.headingSemiBold(16, color: AppColors.green),
-                ),
-              ),
-            ],
-          ),
-          Text.rich(
-            TextSpan(
-              text: withoutTitle(teacher.name),
-              style: AppFonts.bodyBold(15, height: 22),
-              children: [
-                TextSpan(
-                  text:
-                      ' lebih cocok untuk ${child.name} dengan kecocokan $match%, terutama di '
-                      '${joinSkills(child.needs)}.',
-                  style: AppFonts.body(15, height: 22),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Wins extends StatelessWidget {
-  const _Wins({required this.teacher, required this.wins, required this.color});
-
-  final Teacher teacher;
-  final List<Skill> wins;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return ClayCard(
-      padding: const EdgeInsets.all(14),
-      edge: color,
-      edgeWidth: const EdgeInsets.fromLTRB(1, 4, 1, 3),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 6,
-        children: [
-          AppText('${firstName(teacher.name)} lebih jago di', style: AppFonts.bodyBold(14)),
-          if (wins.isEmpty)
-            const AppText('Kompetensi relatif setara', variant: AppTextVariant.caption),
-          for (final skill in wins)
-            Row(
-              spacing: 6,
-              children: [
-                const Icon(Feather.checkCircle, size: 14, color: AppColors.green),
-                Expanded(
-                  child: AppText(
-                    skill.label,
-                    variant: AppTextVariant.caption,
-                    color: AppColors.text,
-                  ),
-                ),
-              ],
-            ),
-        ],
-      ),
-    );
-  }
 }
 
 class _Legend extends StatelessWidget {
@@ -426,7 +277,7 @@ class _SkillRow extends StatelessWidget {
         children: [
           Row(
             children: [
-              value(a, _colorA, best: a >= b),
+              value(a, compareColorA, best: a >= b),
               Expanded(
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -448,79 +299,13 @@ class _SkillRow extends StatelessWidget {
               Expanded(
                 child: Directionality(
                   textDirection: TextDirection.rtl,
-                  child: Row(children: [bar(a, _colorA)]),
+                  child: Row(children: [bar(a, compareColorA)]),
                 ),
               ),
-              bar(b, _colorB),
+              bar(b, compareColorB),
             ],
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _StatRow extends StatelessWidget {
-  const _StatRow(
-    this.label,
-    this.a,
-    this.b,
-    this.format, {
-    this.lowerIsBetter = false,
-    this.last = false,
-  });
-
-  final String label;
-
-  /// `null` = tidak diketahui.
-  final num? a;
-  final num? b;
-  final String Function(num value) format;
-  final bool lowerIsBetter;
-  final bool last;
-
-  @override
-  Widget build(BuildContext context) {
-    final a = this.a;
-    final b = this.b;
-    final order = a == null || b == null ? 0 : a.compareTo(b) * (lowerIsBetter ? -1 : 1);
-
-    Widget side(num? value, {required bool best, required bool left}) {
-      final parts = [
-        if (best) const Icon(Feather.check, size: 14, color: AppColors.green),
-        Flexible(
-          child: AppText(
-            value == null ? '-' : format(value),
-            maxLines: 1,
-            style: best ? AppFonts.bodyBold(15) : AppFonts.body(15),
-          ),
-        ),
-      ];
-      return Expanded(
-        child: Row(
-          mainAxisAlignment: left ? MainAxisAlignment.end : MainAxisAlignment.start,
-          spacing: 4,
-          children: left ? parts : parts.reversed.toList(),
-        ),
-      );
-    }
-
-    return MergeSemantics(
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        decoration: BoxDecoration(
-          border: last ? null : const Border(bottom: BorderSide(color: AppColors.border)),
-        ),
-        child: Row(
-          children: [
-            side(a, best: order > 0, left: true),
-            SizedBox(
-              width: 100,
-              child: AppText(label, variant: AppTextVariant.caption, textAlign: TextAlign.center),
-            ),
-            side(b, best: order < 0, left: false),
-          ],
-        ),
       ),
     );
   }

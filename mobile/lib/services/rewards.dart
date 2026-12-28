@@ -5,6 +5,7 @@ import 'api_client.dart';
 import 'fish_log.dart';
 import 'parent_home.dart';
 import 'session.dart';
+import 'teacher_home.dart';
 
 final rewardsProvider = AsyncNotifierProvider.autoDispose<RewardsNotifier, RewardsBoard>(
   RewardsNotifier.new,
@@ -52,8 +53,12 @@ class RewardsNotifier extends AsyncNotifier<RewardsBoard> {
   }
 
   Future<void> _refresh(int points) async {
-    if (ref.read(sessionProvider)?.role == UserRole.parent) {
-      ref.read(parentHomeProvider.notifier).setPoints(points);
+    switch (ref.read(sessionProvider)?.role) {
+      case UserRole.parent:
+        ref.read(parentHomeProvider.notifier).setPoints(points);
+      case UserRole.teacher:
+        ref.read(teacherHomeProvider.notifier).setPoints(points);
+      case UserRole.psychologist || null:
     }
     ref.invalidateSelf();
     try {

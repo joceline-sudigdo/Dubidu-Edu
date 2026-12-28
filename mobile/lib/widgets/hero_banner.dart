@@ -7,9 +7,16 @@ import 'tappable.dart';
 
 /// Banner beranda: foto dengan gradasi biru di bawah dan tombol "Mulai cari".
 class HeroBanner extends StatelessWidget {
-  const HeroBanner({super.key, required this.title, required this.image, required this.onTap});
+  const HeroBanner({
+    super.key,
+    required this.title,
+    this.subtitle,
+    required this.image,
+    required this.onTap,
+  });
 
   final String title;
+  final String? subtitle;
   final ImageProvider image;
   final VoidCallback onTap;
 
@@ -49,7 +56,16 @@ class HeroBanner extends StatelessWidget {
             spacing: 12,
             children: [
               Expanded(
-                child: AppText(title, style: AppFonts.heading(19, height: 26, color: Colors.white)),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 2,
+                  children: [
+                    AppText(title, style: AppFonts.heading(19, height: 26, color: Colors.white)),
+                    if (subtitle != null)
+                      AppText(subtitle!, style: AppFonts.body(13, height: 18, color: Colors.white)),
+                  ],
+                ),
               ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),

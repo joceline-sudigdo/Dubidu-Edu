@@ -5,6 +5,12 @@ String formatNumber(int value) =>
 /// 150000 → "Rp150.000"
 String formatRupiah(int value) => 'Rp${formatNumber(value)}';
 
+/// 1250000 → "Rp1,3 Jt"
+String formatRupiahShort(int value) {
+  if (value < 1000000) return formatRupiah(value);
+  return 'Rp${(value / 1000000).toStringAsFixed(1).replaceFirst('.0', '').replaceFirst('.', ',')} Jt';
+}
+
 /// Nama tanpa gelar: "Sarah Aulia, S.Psi" → "Sarah Aulia"
 String withoutTitle(String name) => name.split(',').first.trim();
 

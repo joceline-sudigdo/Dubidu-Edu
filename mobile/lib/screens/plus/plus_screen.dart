@@ -8,6 +8,7 @@ import '../../services/api_errors.dart';
 import '../../services/parent_home.dart';
 import '../../services/plus.dart';
 import '../../services/session.dart';
+import '../../services/teacher_home.dart';
 import '../../theme/app_icons.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/format.dart';
@@ -70,7 +71,9 @@ class _PlusScreenState extends ConsumerState<PlusScreen> {
     setState(() => _busy = true);
     try {
       await ref.read(plusProvider.notifier).stopNow();
-      ref.invalidate(parentHomeProvider);
+      ref
+        ..invalidate(parentHomeProvider)
+        ..invalidate(teacherHomeProvider);
       if (!mounted) return;
       await showAlert(
         context,

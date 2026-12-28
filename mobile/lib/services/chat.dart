@@ -93,6 +93,10 @@ class ChatThreads extends AsyncNotifier<List<ChatThread>> {
     await refresh();
   }
 
+  /// Kirim foto yang sudah diunggah tanpa membuka ruang chatnya.
+  Future<void> sendPhoto(String id, String url) =>
+      _api.post('/conversations/$id/messages', {'type': 'IMAGE', 'imageUrl': url});
+
   DateTime? clearedUntil(String id) => _cleared[id]?.until;
 
   void _clear(String id, ChatMessage last) {

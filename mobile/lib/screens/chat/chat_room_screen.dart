@@ -145,18 +145,28 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
   }
 
   Future<void> _openMenu(ChatThread thread, UserRole? role) async {
-    final contractId = ref
+    final engagement = ref
         .read(engagementsProvider)
         .value
         ?.where((engagement) => engagement.chatId == thread.id)
-        .firstOrNull
-        ?.id;
+        .firstOrNull;
+    final contractId = engagement?.id;
+    final profile = switch (role) {
+      UserRole.parent =>
+        thread.withPsychologist ? '/konsultasi' : '/profil-teacher/${thread.partnerId}',
+      UserRole.teacher when engagement != null => '/teacher/anak/${engagement.childId}',
+      _ => null,
+    };
     final action = await showOptions(
       context,
       title: thread.name,
       options: [
-        if (role == UserRole.parent)
-          const SheetOption(value: _MenuAction.profile, label: 'Lihat profil', icon: Feather.user),
+        if (profile != null)
+          SheetOption(
+            value: _MenuAction.profile,
+            label: role == UserRole.teacher ? 'Lihat profil anak' : 'Lihat profil',
+            icon: Feather.user,
+          ),
         if (contractId != null)
           const SheetOption(
             value: _MenuAction.contract,
@@ -185,9 +195,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
     if (!mounted) return;
     switch (action) {
       case _MenuAction.profile:
-        await context.push(
-          thread.withPsychologist ? '/konsultasi' : '/profil-teacher/${thread.partnerId}',
-        );
+        await context.push(profile!);
       case _MenuAction.contract:
         await context.push('/kontrak/$contractId');
       case _MenuAction.mute:

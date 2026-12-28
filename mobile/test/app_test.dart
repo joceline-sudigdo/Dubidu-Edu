@@ -6,6 +6,9 @@ import 'package:dubidu/screens/parent/history_screen.dart';
 import 'package:dubidu/screens/parent/home_screen.dart';
 import 'package:dubidu/screens/parent/report_calendar.dart';
 import 'package:dubidu/screens/pending_screen.dart';
+import 'package:dubidu/screens/teacher/history_screen.dart';
+import 'package:dubidu/screens/teacher/home_screen.dart';
+import 'package:dubidu/screens/teacher/schedule_screen.dart';
 import 'package:dubidu/services/session.dart';
 import 'package:dubidu/widgets/primary_button.dart';
 import 'package:dubidu/widgets/role_tab_bar.dart';
@@ -101,6 +104,17 @@ void main() {
         }
         if (role == UserRole.parent && tab == AppTab.riwayat) {
           expect(find.byType(ParentHistoryScreen), findsOneWidget);
+          continue;
+        }
+        if (role == UserRole.teacher) {
+          expect(
+            find.byType(switch (tab) {
+              AppTab.beranda => TeacherHomeScreen,
+              AppTab.jadwal => TeacherScheduleScreen,
+              _ => TeacherHistoryScreen,
+            }),
+            findsOneWidget,
+          );
           continue;
         }
         final screen = tester.widget<PendingScreen>(find.byType(PendingScreen));

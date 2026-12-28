@@ -231,9 +231,11 @@ void main() {
     });
   }
 
-  testWidgets('halaman laporan khusus orang tua', (tester) async {
+  testWidgets('kalender laporan, timeline, dan ulasan khusus orang tua', (tester) async {
     final app = TestApp()..signInAs(UserRole.teacher);
-    await app.pump(tester, '/report-card/r3');
-    expect(app.path, '/teacher/beranda');
+    for (final path in ['/report-card', '/growth-timeline', '/beri-ulasan']) {
+      await app.pump(tester, path);
+      expect(app.path, '/teacher/beranda');
+    }
   });
 }

@@ -22,9 +22,9 @@ import '../../widgets/empty_state.dart';
 import '../../widgets/menu_card.dart';
 import '../../widgets/pill.dart';
 import '../../widgets/points_card.dart';
-import '../../widgets/tappable.dart';
 import '../parent/add_child.dart';
 import 'edit_account.dart';
+import 'profile_parts.dart';
 
 const _menu = [
   ('Laporan Observasi Psikolog', Feather.clipboard, '/observasi'),
@@ -130,18 +130,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 (data.teachers.length, 'Teacher Aktif'),
               ])
                 Expanded(
-                  child: _Stat(value: value, label: label),
+                  child: ProfileStat(value: '$value', label: label),
                 ),
             ],
           ),
         ),
         SectionHeader(
           'Anak Saya',
-          right: _HeaderLink(
-            'Tambah',
-            icon: Feather.plus,
-            onTap: () => startAddChild(context, ref),
-          ),
+          right: HeaderLink('Tambah', icon: Feather.plus, onTap: () => startAddChild(context, ref)),
         ),
         if (data.children.isEmpty)
           const AppText('Belum ada anak yang terdaftar.', variant: AppTextVariant.caption),
@@ -153,22 +149,22 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 .firstOrNull
                 ?.teacherName,
           ),
-        SectionHeader('Informasi Akun', right: _HeaderLink('Edit', onTap: _editAccount)),
+        SectionHeader('Informasi Akun', right: HeaderLink('Edit', onTap: _editAccount)),
         MenuCard(
           children: [
-            _InfoRow(
+            InfoRow(
               icon: Feather.mail,
               label: 'Email',
               value: session.email ?? '-',
               onTap: () => editContact(context, ref, ContactKind.email),
             ),
-            _InfoRow(
+            InfoRow(
               icon: Feather.phone,
               label: 'Nomor HP',
               value: session.phone ?? '-',
               onTap: () => editContact(context, ref, ContactKind.phone),
             ),
-            _InfoRow(
+            InfoRow(
               icon: Feather.calendar,
               label: 'Bergabung',
               value: 'Sejak ${monthName(info.joined)} ${info.joined.year}',
@@ -202,8 +198,6 @@ class _Hero extends StatelessWidget {
   final bool identityOnFile;
   final bool uploading;
   final VoidCallback onChangePhoto;
-
-  static const _photoSize = 96.0;
 
   @override
   Widget build(BuildContext context) {
@@ -245,44 +239,7 @@ class _Hero extends StatelessWidget {
         ),
         Positioned(
           left: 20,
-          child: SizedBox.square(
-            dimension: _photoSize,
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Avatar(
-                  name: session.name,
-                  url: session.avatarUrl,
-                  size: _photoSize,
-                  ring: Colors.white,
-                  viewable: true,
-                ),
-                Positioned(
-                  right: 0,
-                  bottom: 0,
-                  child: Tappable(
-                    label: 'Ubah foto',
-                    onTap: uploading ? null : onChangePhoto,
-                    child: Container(
-                      width: 34,
-                      height: 34,
-                      decoration: BoxDecoration(
-                        color: AppColors.primary,
-                        shape: BoxShape.circle,
-                        border: Border.all(color: Colors.white, width: 2),
-                      ),
-                      child: uploading
-                          ? const Padding(
-                              padding: EdgeInsets.all(7),
-                              child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                            )
-                          : const Icon(Feather.edit2, size: 14, color: Colors.white),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
+          child: ProfilePhoto(session, uploading: uploading, onChange: onChangePhoto),
         ),
         if (identityOnFile)
           Positioned(
@@ -307,52 +264,6 @@ class _Hero extends StatelessWidget {
       ],
     );
   }
-}
-
-class _Stat extends StatelessWidget {
-  const _Stat({required this.value, required this.label});
-
-  final int value;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) => ClayCard(
-    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 18),
-    child: MergeSemantics(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        spacing: 4,
-        children: [
-          AppText('$value', style: AppFonts.heading(26, height: 32, color: AppColors.primaryDark)),
-          AppText(label, textAlign: TextAlign.center, variant: AppTextVariant.caption),
-        ],
-      ),
-    ),
-  );
-}
-
-class _HeaderLink extends StatelessWidget {
-  const _HeaderLink(this.label, {required this.onTap, this.icon});
-
-  final String label;
-  final IconData? icon;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Tappable(
-    onTap: onTap,
-    borderRadius: BorderRadius.circular(8),
-    child: Padding(
-      padding: const EdgeInsets.fromLTRB(8, 4, 4, 4),
-      child: Row(
-        spacing: 5,
-        children: [
-          if (icon != null) Icon(icon, size: 16, color: AppColors.primary),
-          AppText(label, variant: AppTextVariant.link),
-        ],
-      ),
-    ),
-  );
 }
 
 class _ChildCard extends StatelessWidget {
@@ -394,40 +305,6 @@ class _ChildCard extends StatelessWidget {
       ],
     ),
   );
-}
-
-class _InfoRow extends StatelessWidget {
-  const _InfoRow({required this.icon, required this.label, required this.value, this.onTap});
-
-  final IconData icon;
-  final String label;
-  final String value;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final row = Padding(
-      padding: const EdgeInsets.symmetric(vertical: 14),
-      child: Row(
-        spacing: 12,
-        children: [
-          Icon(icon, size: 18, color: AppColors.primary),
-          AppText(label, color: AppColors.textSecondary),
-          Expanded(
-            // alamat email panjang mengecil, bukan terpotong
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerRight,
-              child: AppText(value, style: AppFonts.bodyBold(15)),
-            ),
-          ),
-          if (onTap != null) const Icon(Feather.edit2, size: 14, color: AppColors.textSecondary),
-        ],
-      ),
-    );
-    if (onTap == null) return MergeSemantics(child: row);
-    return Tappable(onTap: onTap, borderRadius: BorderRadius.circular(8), child: row);
-  }
 }
 
 class _PlanCard extends StatelessWidget {

@@ -193,7 +193,16 @@ class Application {
     : id = json['id'] as String,
       status = ApplicationStatus.fromJson(json['status']),
       date = json['date'] as String,
+      fromParent = json['initiatedBy'] == 'PARENT',
+      childId = json['child']['id'] as String,
       childName = json['child']['name'] as String,
+      childAge = json['child']['age'] as int?,
+      childGender = json['child']['gender'] == 'MALE' ? Gender.male : Gender.female,
+      childGrade = _text(json['child']['grade']),
+      childCondition = _text(json['child']['condition']),
+      childNeeds = [
+        for (final need in json['child']['needs'] as List? ?? const []) need['label'] as String,
+      ],
       teacherId = json['teacher']['id'] as String,
       teacherName = json['teacher']['name'] as String,
       teacherAvatarUrl = json['teacher']['avatarUrl'] as String?,
@@ -204,9 +213,25 @@ class Application {
 
   /// Tanggal diajukan, siap tampil.
   final String date;
+
+  /// Diajukan orang tua; `false` = teacher yang menawarkan diri.
+  final bool fromParent;
+  final String childId;
+
+  /// Untuk teacher hanya inisial sampai pengajuannya diterima.
   final String childName;
+  final int? childAge;
+  final Gender childGender;
+  final String? childGrade;
+  final String? childCondition;
+  final List<String> childNeeds;
   final String teacherId;
   final String teacherName;
   final String? teacherAvatarUrl;
   final String specialty;
+
+  /// Permintaan orang tua yang belum dijawab teacher.
+  bool get awaitsTeacher => fromParent && status == ApplicationStatus.pending;
+
+  static String? _text(Object? json) => json is String && json.trim().isNotEmpty ? json : null;
 }
