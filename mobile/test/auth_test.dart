@@ -32,6 +32,10 @@ void main() {
       expect(app.path, home);
       expect(app.tokens.token, 'token');
 
+      if (role == UserRole.parent) {
+        await tester.tap(find.bySemanticsLabel('Profil'));
+        await tester.pumpAndSettle();
+      }
       await tester.tapText('Keluar');
       expect(app.path, '/login');
       expect(app.tokens.token, isNull);

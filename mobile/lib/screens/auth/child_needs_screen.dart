@@ -5,10 +5,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../models/registration.dart';
 import '../../router/role_tabs.dart';
+import '../../services/api_errors.dart';
 import '../../services/auth_service.dart';
+import '../../services/parent_home.dart';
 import '../../theme/app_icons.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/app_text.dart';
+import '../../widgets/dialogs.dart';
 import '../../widgets/form_screen.dart';
 import '../../widgets/need_picker.dart';
 import '../../widgets/primary_button.dart';
@@ -16,9 +19,12 @@ import '../../widgets/tappable.dart';
 import '../../widgets/upload_box.dart';
 import 'submit_registration.dart';
 
-/// Langkah terakhir orang tua: kondisi anak, lalu akun dibuat.
+/// Kondisi anak, langkah terakhir: akun dibuat, atau anak baru disimpan.
 class ChildNeedsScreen extends ConsumerStatefulWidget {
-  const ChildNeedsScreen({super.key});
+  const ChildNeedsScreen({super.key, this.adding = false});
+
+  /// Menambah anak dari dalam aplikasi.
+  final bool adding;
 
   @override
   ConsumerState<ChildNeedsScreen> createState() => _ChildNeedsScreenState();
@@ -46,6 +52,7 @@ class _ChildNeedsScreenState extends ConsumerState<ChildNeedsScreen> {
     _form.child
       ..conditions = {..._conditions}
       ..medicalRecord = _record;
+    if (widget.adding) return _addChild();
     try {
       await ref.read(authProvider).registerParent(_form);
       if (!mounted) return;
@@ -59,12 +66,33 @@ class _ChildNeedsScreenState extends ConsumerState<ChildNeedsScreen> {
     }
   }
 
+  Future<void> _addChild() async {
+    try {
+      final child = await ref.read(parentHomeProvider.notifier).addChild(_form.child);
+      if (!mounted) return;
+      ref.invalidate(registrationProvider);
+      final navigator = Navigator.of(context)
+        ..pop()
+        ..pop();
+      await showAlert(
+        navigator.context,
+        'Profil anak dibuat',
+        '${child.name} sudah ditambahkan. Yuk, cari shadow teacher yang cocok untuknya!',
+        kind: AlertKind.success,
+      );
+    } on Exception catch (error) {
+      if (!mounted) return;
+      setState(() => _saving = false);
+      await showAlert(context, 'Profil anak belum tersimpan', errorMessage(error));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return FormScreen(
       title: 'Kebutuhan Anak',
       subtitle: 'Bantu kami memahami kondisi anak agar matching lebih akurat dan terarah.',
-      step: const (3, 3),
+      step: widget.adding ? const (2, 2) : const (3, 3),
       children: [
         FormGroup(
           label: 'Kondisi Anak',
@@ -83,7 +111,17 @@ class _ChildNeedsScreenState extends ConsumerState<ChildNeedsScreen> {
         FormGroup(
           label: 'Belum tahu kondisi pasti anak kamu?',
           hint: '(opsional)',
-          children: [_buildConsult()],
+          children: [
+            if (widget.adding)
+              PrimaryButton(
+                title: 'Konsultasi ke Psikolog',
+                leading: const Icon(Feather.heart, size: 20, color: Colors.white),
+                color: AppColors.red,
+                onPressed: () => context.push('/konsultasi'),
+              )
+            else
+              _buildConsult(),
+          ],
         ),
         FormGroup(
           label: 'Rekam Medis',

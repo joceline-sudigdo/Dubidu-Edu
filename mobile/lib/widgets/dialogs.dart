@@ -10,7 +10,8 @@ const _backdrop = Color(0x731E3250);
 
 enum AlertKind {
   info(Feather.info, AppColors.primarySoft, AppColors.primary),
-  success(Feather.check, AppColors.greenSoft, AppColors.green);
+  success(Feather.check, AppColors.greenSoft, AppColors.green),
+  confirm(Feather.helpCircle, AppColors.yellowSoft, AppColors.yellowDark);
 
   const AlertKind(this.icon, this.background, this.foreground);
 
@@ -25,7 +26,46 @@ Future<void> showAlert(
   String title,
   String message, {
   AlertKind kind = AlertKind.info,
-}) => showGeneralDialog<void>(
+}) => _showPopup<void>(
+  context,
+  title,
+  message,
+  kind,
+  (context) => [PrimaryButton(title: 'OK', onPressed: () => Navigator.of(context).pop())],
+);
+
+/// Popup pertanyaan. `true` hanya kalau tombol [confirm] ditekan.
+Future<bool> showConfirm(
+  BuildContext context,
+  String title,
+  String message, {
+  required String confirm,
+  String cancel = 'Batal',
+  bool destructive = false,
+}) async =>
+    await _showPopup<bool>(
+      context,
+      title,
+      message,
+      AlertKind.confirm,
+      (context) => [
+        PrimaryButton(
+          title: confirm,
+          color: destructive ? AppColors.red : AppColors.primary,
+          onPressed: () => Navigator.of(context).pop(true),
+        ),
+        SoftButton(title: cancel, onTap: () => Navigator.of(context).pop(false)),
+      ],
+    ) ??
+    false;
+
+Future<T?> _showPopup<T>(
+  BuildContext context,
+  String title,
+  String message,
+  AlertKind kind,
+  List<Widget> Function(BuildContext context) buttons,
+) => showGeneralDialog<T>(
   context: context,
   barrierDismissible: true,
   barrierLabel: 'Tutup',
@@ -76,9 +116,10 @@ Future<void> showAlert(
                       textAlign: TextAlign.center,
                       style: AppFonts.heading(20, height: 28),
                     ),
-                    AppText(message, textAlign: TextAlign.center, color: AppColors.textSecondary),
+                    if (message.isNotEmpty)
+                      AppText(message, textAlign: TextAlign.center, color: AppColors.textSecondary),
                     const SizedBox(height: 4),
-                    PrimaryButton(title: 'OK', onPressed: () => Navigator.of(context).pop()),
+                    ...buttons(context),
                   ],
                 ),
               ),
@@ -90,7 +131,21 @@ Future<void> showAlert(
   ),
 );
 
-typedef SheetOption<T> = ({T value, String label, String? sublabel, IconData icon});
+class SheetOption<T> {
+  const SheetOption({
+    required this.value,
+    required this.label,
+    required this.icon,
+    this.sublabel,
+    this.destructive = false,
+  });
+
+  final T value;
+  final String label;
+  final IconData icon;
+  final String? sublabel;
+  final bool destructive;
+}
 
 /// Pilihan dari bawah layar. `null` kalau ditutup tanpa memilih.
 Future<T?> showOptions<T>(
@@ -136,14 +191,27 @@ Future<T?> showOptions<T>(
                   children: [
                     CircleAvatar(
                       radius: 19,
-                      backgroundColor: AppColors.primarySoft,
-                      child: Icon(option.icon, size: 18, color: AppColors.primary),
+                      backgroundColor: option.destructive
+                          ? AppColors.redSoft
+                          : AppColors.primarySoft,
+                      child: Icon(
+                        option.icon,
+                        size: 18,
+                        color: option.destructive ? AppColors.red : AppColors.primary,
+                      ),
                     ),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          AppText(option.label, maxLines: 1, style: AppFonts.bodyBold(16)),
+                          AppText(
+                            option.label,
+                            maxLines: 1,
+                            style: AppFonts.bodyBold(
+                              16,
+                              color: option.destructive ? AppColors.red : null,
+                            ),
+                          ),
                           if (option.sublabel != null)
                             AppText(option.sublabel!, maxLines: 1, variant: AppTextVariant.caption),
                         ],
@@ -154,19 +222,7 @@ Future<T?> showOptions<T>(
               ),
             ),
           const SizedBox(height: 4),
-          Tappable(
-            onTap: () => Navigator.of(context).pop(),
-            borderRadius: BorderRadius.circular(25),
-            child: Container(
-              height: 50,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: AppColors.inputBackground,
-                borderRadius: BorderRadius.circular(25),
-              ),
-              child: AppText('Tutup', style: AppFonts.bodyBold(16, color: AppColors.textSecondary)),
-            ),
-          ),
+          SoftButton(title: 'Tutup', onTap: () => Navigator.of(context).pop()),
         ],
       ),
     ),

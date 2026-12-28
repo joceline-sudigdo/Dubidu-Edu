@@ -15,10 +15,15 @@ import '../screens/auth/teacher_experience_screen.dart';
 import '../screens/auth/teacher_terms_screen.dart';
 import '../screens/legal/legal_screen.dart';
 import '../screens/onboarding/onboarding_screen.dart';
+import '../screens/parent/compare_teachers_screen.dart';
+import '../screens/parent/find_teacher_screen.dart';
+import '../screens/parent/home_screen.dart';
+import '../screens/parent/teacher_profile_screen.dart';
 import '../screens/pending_screen.dart';
 import '../screens/splash/splash_screen.dart';
 import '../services/onboarding_storage.dart';
 import '../services/session.dart';
+import '../widgets/app_screen.dart';
 import '../widgets/role_tab_bar.dart';
 import 'role_tabs.dart';
 
@@ -100,10 +105,44 @@ final routerProvider = Provider<GoRouter>((ref) {
           type: LegalType.values.asNameMap()[state.pathParameters['type']] ?? LegalType.terms,
         ),
       ),
+      GoRoute(path: '/cari-teacher', builder: (context, state) => const FindTeacherScreen()),
       GoRoute(
-        path: '/konsultasi',
-        builder: (context, state) => const PendingScreen(title: 'Konsultasi Psikolog'),
+        path: '/profil-teacher/:id',
+        builder: (context, state) => TeacherProfileScreen(
+          id: state.pathParameters['id']!,
+          childId: state.uri.queryParameters['child'],
+        ),
       ),
+      GoRoute(
+        path: '/bandingkan-teacher',
+        builder: (context, state) => CompareTeachersScreen(
+          teacherIds: (state.uri.queryParameters['a'] ?? '', state.uri.queryParameters['b'] ?? ''),
+          childId: state.uri.queryParameters['child'],
+        ),
+      ),
+      GoRoute(
+        path: '/tambah-anak',
+        builder: (context, state) => const ChildDataScreen(adding: true),
+      ),
+      GoRoute(
+        path: '/tambah-anak/kebutuhan',
+        builder: (context, state) => const ChildNeedsScreen(adding: true),
+      ),
+      // layar yang menyusul
+      for (final (path, title) in const [
+        ('/konsultasi', 'Konsultasi Psikolog'),
+        ('/observasi/:id', 'Laporan Observasi'),
+        ('/chat/:id', 'Chat'),
+        ('/doobie', 'Doobie'),
+        ('/notifikasi', 'Notifikasi'),
+        ('/profil', 'Profil'),
+        ('/plus', 'Dubidu Plus'),
+        ('/rewards', 'Doobie Rewards'),
+      ])
+        GoRoute(
+          path: path,
+          builder: (context, state) => PendingScreen(title: title),
+        ),
       for (final role in RoleTabs.values) _tabs(role),
     ],
   );
@@ -121,41 +160,75 @@ String? _guard(String path, UserRole? role, {required bool hasAccountForm}) {
   if (open.contains(path) || path.startsWith('/legal/')) return null;
   if (role == null) return '/login';
 
-  // tab milik peran lain → beranda peran sendiri
+  // halaman milik peran lain → beranda peran sendiri
   final owner = path.startsWith('/teacher/')
       ? RoleTabs.teacher
       : path.startsWith('/psikolog/')
       ? RoleTabs.psychologist
-      : RoleTabs.parent.paths.contains(path)
+      : RoleTabs.parent.paths.contains(path) || _parentOnly.any(path.startsWith)
       ? RoleTabs.parent
       : null;
   return owner == null || owner == role.tabs ? null : role.tabs.home;
 }
 
+/// Awalan alamat halaman khusus orang tua, selain tabnya.
+const _parentOnly = ['/cari-teacher', '/profil-teacher/', '/bandingkan-teacher', '/tambah-anak'];
+
 StatefulShellRoute _tabs(RoleTabs role) => StatefulShellRoute.indexedStack(
-  pageBuilder: (context, state, shell) => _fade(
-    Scaffold(
-      body: shell,
-      bottomNavigationBar: RoleTabBar(
-        tabs: role.tabs,
-        index: shell.currentIndex,
-        // tab yang sedang aktif diketuk lagi → kembali ke halaman awal tab itu
-        onSelect: (index) => shell.goBranch(index, initialLocation: index == shell.currentIndex),
-      ),
-    ),
-  ),
+  pageBuilder: (context, state, shell) => _fade(_TabShell(role: role, shell: shell)),
   branches: [
     for (final tab in role.tabs)
       StatefulShellBranch(
         routes: [
           GoRoute(
             path: '${role.prefix}/${tab.name}',
-            builder: (context, state) => PendingScreen(title: tab.label),
+            builder: (context, state) => role == RoleTabs.parent && tab == AppTab.beranda
+                ? const ParentHomeScreen()
+                : PendingScreen(title: tab.label),
           ),
         ],
       ),
   ],
 );
+
+class _TabShell extends StatefulWidget {
+  const _TabShell({required this.role, required this.shell});
+
+  final RoleTabs role;
+  final StatefulNavigationShell shell;
+
+  @override
+  State<_TabShell> createState() => _TabShellState();
+}
+
+class _TabShellState extends State<_TabShell> {
+  final _reselected = ValueNotifier(0);
+
+  @override
+  void dispose() {
+    _reselected.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final shell = widget.shell;
+    return TabReselect(
+      notifier: _reselected,
+      child: Scaffold(
+        body: shell,
+        bottomNavigationBar: RoleTabBar(
+          tabs: widget.role.tabs,
+          index: shell.currentIndex,
+          onSelect: (index) {
+            if (index == shell.currentIndex) _reselected.value++;
+            shell.goBranch(index);
+          },
+        ),
+      ),
+    );
+  }
+}
 
 CustomTransitionPage<void> _fade(Widget child) => CustomTransitionPage(
   child: child,

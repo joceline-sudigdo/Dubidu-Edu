@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
 import 'app_text.dart';
+import 'tappable.dart';
 
 class PrimaryButton extends StatefulWidget {
   const PrimaryButton({
@@ -11,6 +12,7 @@ class PrimaryButton extends StatefulWidget {
     this.icon,
     this.leading,
     this.color = AppColors.primary,
+    this.height = 56,
   });
 
   final String title;
@@ -24,6 +26,7 @@ class PrimaryButton extends StatefulWidget {
   /// Ikon di kiri tulisan.
   final Widget? leading;
   final Color color;
+  final double height;
 
   @override
   State<PrimaryButton> createState() => _PrimaryButtonState();
@@ -65,7 +68,7 @@ class _PrimaryButtonState extends State<PrimaryButton> {
                 onTap: widget.onPressed,
                 onHighlightChanged: (value) => setState(() => _pressed = value),
                 child: Container(
-                  height: 56,
+                  height: widget.height,
                   padding: const EdgeInsets.symmetric(horizontal: 20),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -73,13 +76,17 @@ class _PrimaryButtonState extends State<PrimaryButton> {
                     children: [
                       ?widget.leading,
                       Flexible(
-                        child: AppText(
-                          widget.title,
-                          maxLines: 1,
-                          style: AppFonts.bodyBold(
-                            long ? 15 : 17,
-                            height: long ? 19 : 21,
-                            color: Colors.white,
+                        // tulisan yang tidak muat mengecil, bukan terpotong
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: AppText(
+                            widget.title,
+                            maxLines: 1,
+                            style: AppFonts.bodyBold(
+                              long ? 15 : 17,
+                              height: long ? 19 : 21,
+                              color: Colors.white,
+                            ),
                           ),
                         ),
                       ),
@@ -89,6 +96,55 @@ class _PrimaryButtonState extends State<PrimaryButton> {
                 ),
               ),
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Tombol abu muda untuk pilihan kedua, misalnya "Batal".
+class SoftButton extends StatelessWidget {
+  const SoftButton({
+    super.key,
+    required this.title,
+    required this.onTap,
+    this.icon,
+    this.color = AppColors.textSecondary,
+    this.height = 50,
+  });
+
+  final String title;
+
+  /// `null` = tombol nonaktif.
+  final VoidCallback? onTap;
+  final IconData? icon;
+  final Color color;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    return Opacity(
+      opacity: onTap == null ? 0.45 : 1,
+      child: Tappable(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+        child: Container(
+          height: height,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          decoration: BoxDecoration(
+            color: AppColors.inputBackground,
+            borderRadius: BorderRadius.circular(AppRadius.pill),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            spacing: 6,
+            children: [
+              if (icon != null) Icon(icon, size: 18, color: color),
+              Flexible(
+                child: AppText(title, maxLines: 1, style: AppFonts.bodyBold(15, color: color)),
+              ),
+            ],
           ),
         ),
       ),

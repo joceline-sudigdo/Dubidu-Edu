@@ -11,9 +11,12 @@ import '../../widgets/date_field.dart';
 import '../../widgets/form_screen.dart';
 import '../../widgets/primary_button.dart';
 
-/// Langkah 2 orang tua: data dasar anak.
+/// Data dasar anak: langkah 2 pendaftaran orang tua, atau langkah 1 saat menambah anak.
 class ChildDataScreen extends ConsumerStatefulWidget {
-  const ChildDataScreen({super.key});
+  const ChildDataScreen({super.key, this.adding = false});
+
+  /// Menambah anak dari dalam aplikasi.
+  final bool adding;
 
   @override
   ConsumerState<ChildDataScreen> createState() => _ChildDataScreenState();
@@ -56,15 +59,17 @@ class _ChildDataScreenState extends ConsumerState<ChildDataScreen> {
       ..gender = _gender
       ..schoolLevel = _level
       ..domicile = _domicile.text.trim();
-    context.push('/parent/child-needs');
+    context.push(widget.adding ? '/tambah-anak/kebutuhan' : '/parent/child-needs');
   }
 
   @override
   Widget build(BuildContext context) {
     return FormScreen(
-      title: 'Data Anak',
-      subtitle: 'Informasi dasar untuk mulai mencari pendamping yang tepat.',
-      step: const (2, 3),
+      title: widget.adding ? 'Tambah Anak' : 'Data Anak',
+      subtitle: widget.adding
+          ? 'Lengkapi profil si kecil supaya kami bisa carikan pendamping yang cocok.'
+          : 'Informasi dasar untuk mulai mencari pendamping yang tepat.',
+      step: widget.adding ? const (1, 2) : const (2, 3),
       children: [
         AppTextField(
           label: 'Nama Anak',

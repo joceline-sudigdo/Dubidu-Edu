@@ -1,5 +1,6 @@
 import 'package:dubidu/router/role_tabs.dart';
 import 'package:dubidu/screens/auth/login_screen.dart';
+import 'package:dubidu/screens/parent/home_screen.dart';
 import 'package:dubidu/screens/pending_screen.dart';
 import 'package:dubidu/services/session.dart';
 import 'package:dubidu/widgets/primary_button.dart';
@@ -78,6 +79,10 @@ void main() {
           find.descendant(of: find.byType(RoleTabBar), matching: find.text(tab.label)),
         );
         await tester.pumpAndSettle();
+        if (role == UserRole.parent && tab == AppTab.beranda) {
+          expect(find.byType(ParentHomeScreen), findsOneWidget);
+          continue;
+        }
         final screen = tester.widget<PendingScreen>(find.byType(PendingScreen));
         expect(screen.title, tab.label);
       }

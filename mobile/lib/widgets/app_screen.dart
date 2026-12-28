@@ -7,12 +7,46 @@ import '../theme/app_theme.dart';
 import 'app_text.dart';
 import 'back_button.dart';
 
+/// Memberi tahu halaman bahwa tab yang sedang terbuka diketuk lagi → gulir ke atas.
+class TabReselect extends InheritedNotifier<ValueNotifier<int>> {
+  const TabReselect({super.key, required super.notifier, required super.child});
+}
+
 /// Kerangka halaman di dalam aplikasi: latar putih dengan puzzle samar yang melayang.
-class AppScreen extends StatelessWidget {
-  const AppScreen({super.key, required this.children, this.header});
+class AppScreen extends StatefulWidget {
+  const AppScreen({super.key, required this.children, this.header, this.footer});
 
   final Widget? header;
+
+  /// Menempel di bawah layar, misalnya tombol utama.
+  final Widget? footer;
   final List<Widget> children;
+
+  @override
+  State<AppScreen> createState() => _AppScreenState();
+}
+
+class _AppScreenState extends State<AppScreen> {
+  final _scroll = ScrollController();
+  int? _reselects;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final reselects = context.dependOnInheritedWidgetOfExactType<TabReselect>()?.notifier?.value;
+    final tapped = _reselects != null && _reselects != reselects;
+    _reselects = reselects;
+    // tab lain tetap hidup di belakang; hanya yang terlihat yang digulir
+    if (tapped && _scroll.hasClients && TickerMode.valuesOf(context).enabled) {
+      _scroll.animateTo(0, duration: const Duration(milliseconds: 300), curve: Curves.easeOutCubic);
+    }
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -23,13 +57,17 @@ class AppScreen extends StatelessWidget {
           SafeArea(
             child: Column(
               children: [
-                if (header != null)
+                if (widget.header != null)
                   ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: maxContentWidth),
-                    child: Padding(padding: const EdgeInsets.fromLTRB(20, 0, 20, 4), child: header),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 4),
+                      child: widget.header,
+                    ),
                   ),
                 Expanded(
                   child: SingleChildScrollView(
+                    controller: _scroll,
                     padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
                     child: Center(
                       child: ConstrainedBox(
@@ -37,12 +75,28 @@ class AppScreen extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           spacing: 16,
-                          children: children,
+                          children: widget.children,
                         ),
                       ),
                     ),
                   ),
                 ),
+                if (widget.footer != null)
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
+                    decoration: const BoxDecoration(
+                      color: Colors.white,
+                      border: Border(top: BorderSide(color: AppColors.border)),
+                    ),
+                    child: Center(
+                      heightFactor: 1,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: maxContentWidth - 40),
+                        child: widget.footer,
+                      ),
+                    ),
+                  ),
               ],
             ),
           ),
@@ -54,10 +108,13 @@ class AppScreen extends StatelessWidget {
 
 /// Judul selalu di tengah: sisi kiri (tombol kembali) dan kanan sama lebar.
 class ScreenHeader extends StatelessWidget {
-  const ScreenHeader({super.key, required this.title, this.right});
+  const ScreenHeader({super.key, required this.title, this.right, this.sideWidth = 46});
 
   final String title;
   final Widget? right;
+
+  /// Lebar tiap sisi; diperbesar kalau [right] berisi lebih dari satu tombol.
+  final double sideWidth;
 
   @override
   Widget build(BuildContext context) {
@@ -66,9 +123,9 @@ class ScreenHeader extends StatelessWidget {
       child: Row(
         spacing: 8,
         children: [
-          const SizedBox(
-            width: 46,
-            child: Align(alignment: Alignment.centerLeft, child: AppBackButton()),
+          SizedBox(
+            width: sideWidth,
+            child: const Align(alignment: Alignment.centerLeft, child: AppBackButton()),
           ),
           Expanded(
             child: Semantics(
@@ -83,13 +140,28 @@ class ScreenHeader extends StatelessWidget {
             ),
           ),
           SizedBox(
-            width: 46,
+            width: sideWidth,
             child: Align(alignment: Alignment.centerRight, child: right),
           ),
         ],
       ),
     );
   }
+}
+
+class SectionHeader extends StatelessWidget {
+  const SectionHeader(this.title, {super.key});
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    header: true,
+    child: Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: AppText(title, style: AppFonts.heading(18, height: 26)),
+    ),
+  );
 }
 
 typedef _Puzzle = ({

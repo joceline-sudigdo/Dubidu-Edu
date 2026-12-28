@@ -62,15 +62,7 @@ class AuthService {
     final child = form.child;
     final data = await _register(form, {
       'role': 'PARENT',
-      'child': {
-        'name': child.name.split(' ').first,
-        'fullName': child.name,
-        'birthDate': ?_isoDate(child.birthDate),
-        'gender': ?child.gender?.name.toUpperCase(),
-        'schoolLevel': ?child.schoolLevel?.label,
-        'domicile': child.domicile.isEmpty ? form.domicile : child.domicile,
-        'conditions': child.conditions.toList(),
-      },
+      'child': {...child.toJson(), if (child.domicile.isEmpty) 'domicile': form.domicile},
     });
     await _tokens.write(data['token'] as String);
     // file diunggah setelah akun jadi karena butuh token
@@ -181,9 +173,3 @@ class AuthService {
     }
   }
 }
-
-String? _isoDate(DateTime? date) => date == null
-    ? null
-    : '${date.year.toString().padLeft(4, '0')}-'
-          '${date.month.toString().padLeft(2, '0')}-'
-          '${date.day.toString().padLeft(2, '0')}';

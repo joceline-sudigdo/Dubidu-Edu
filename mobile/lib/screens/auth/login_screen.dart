@@ -71,7 +71,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       title: 'Coba dengan akun demo',
       options: [
         for (final account in demoAccounts)
-          (
+          SheetOption(
             value: account,
             label: account.name,
             sublabel: '${_roleLabel(account.role)} · ${account.email}',

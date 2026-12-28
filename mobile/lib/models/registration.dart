@@ -44,6 +44,17 @@ class ChildRegistration {
   String domicile = '';
   Set<String> conditions = {};
   XFile? medicalRecord;
+
+  /// Bentuk yang diterima server. Berkas rekam medis diunggah terpisah.
+  Map<String, Object> toJson() => {
+    'name': name.split(' ').first,
+    'fullName': name,
+    'birthDate': ?_isoDate(birthDate),
+    'gender': ?gender?.name.toUpperCase(),
+    'schoolLevel': ?schoolLevel?.label,
+    if (domicile.isNotEmpty) 'domicile': domicile,
+    'conditions': conditions.toList(),
+  };
 }
 
 class TeacherRegistration {
@@ -71,3 +82,9 @@ enum TeachingExperience {
   /// Batas bawah, dikirim ke server.
   final int years;
 }
+
+String? _isoDate(DateTime? date) => date == null
+    ? null
+    : '${date.year.toString().padLeft(4, '0')}-'
+          '${date.month.toString().padLeft(2, '0')}-'
+          '${date.day.toString().padLeft(2, '0')}';
