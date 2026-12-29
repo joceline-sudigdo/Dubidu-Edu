@@ -13,6 +13,7 @@ import { resetPasswordEmail, sendMail } from "../lib/mail.js";
 import { readSettings, settingsSchema } from "../lib/settings.js";
 import { warmMatchesForChild } from "../lib/aiMatching.js";
 import { presentChild, publicUser } from "../lib/present.js";
+import { DEVICE_ID } from "../lib/push.js";
 import { childInput, createChild } from "./children.js";
 import { teacherStats } from "./matching.js";
 
@@ -356,14 +357,14 @@ authRouter.post("/reset-password", async (req, res) => {
 });
 
 // ---------------------------------------------------------------------------
-//  Perangkat (Expo push token)
+//  Perangkat (push Firebase; `token` berisi Firebase Installation ID)
 // ---------------------------------------------------------------------------
 
 /** POST /api/auth/devices { token, platform } — panggil setelah login & izin notifikasi diberikan */
 authRouter.post("/devices", requireAuth, async (req, res) => {
   const body = parse(
     z.object({
-      token: z.string().regex(/^Expo(nent)?PushToken\[.+\]$/, "Bukan Expo push token"),
+      token: z.string().regex(DEVICE_ID, "ID perangkat tidak valid"),
       platform: z.enum(["ios", "android", "web"]).optional(),
     }),
     req.body,

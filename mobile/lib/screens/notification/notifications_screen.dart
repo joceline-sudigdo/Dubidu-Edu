@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../models/notification.dart';
@@ -69,7 +70,9 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   void _open(AppNotification notification) {
     ref.read(notificationsProvider.notifier).markRead(notification);
     final role = ref.read(sessionProvider)?.role;
-    if (notification.link case final link? when role != null) openLink(context, link, role);
+    if (notification.link case final link? when role != null) {
+      openLink(GoRouter.of(context), link, role);
+    }
   }
 
   @override

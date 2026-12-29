@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/registration.dart';
 import 'api_client.dart';
 import 'api_errors.dart';
+import 'push.dart';
 import 'session.dart';
 import 'token_store.dart';
 
@@ -42,6 +43,7 @@ class AuthService {
   );
 
   Future<void> signOut() async {
+    await _ref.read(pushProvider).unregister();
     await _tokens.write(null);
     _session.clear();
   }

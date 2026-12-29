@@ -7,6 +7,7 @@ import 'package:flutter_web_plugins/url_strategy.dart';
 
 import 'app.dart';
 import 'services/auth_service.dart';
+import 'services/push.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -19,5 +20,6 @@ Future<void> main() async {
   // lalu dicocokkan dengan server di belakang layar
   await container.read(authProvider).restore();
   unawaited(container.read(authProvider).refresh());
+  unawaited(container.read(pushProvider).start());
   runApp(UncontrolledProviderScope(container: container, child: const DubiduApp()));
 }

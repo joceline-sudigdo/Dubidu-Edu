@@ -37,3 +37,5 @@ cd mobile
 flutter pub get
 flutter run -d chrome
 ```
+
+Push notification dinyalakan lewat [panduan Firebase](docs/FIREBASE.md).

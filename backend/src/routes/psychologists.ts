@@ -397,7 +397,7 @@ consultationsRouter.get("/:id", async (req, res) => {
 /**
  * GET /api/consultations/:id/join → { url, provider, opensAt, closesAt }
  * Link video/voice call pribadi untuk orang tua / psikolog. Bisa dibuka 15 menit sebelum jadwal.
- * Frontend: buka `url` dengan expo-web-browser (WebBrowser.openBrowserAsync).
+ * Frontend: buka `url` di browser.
  */
 consultationsRouter.get("/:id/join", async (req, res) => {
   const user = me(req);

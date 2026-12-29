@@ -328,7 +328,7 @@ paymentsRouter.get("/:id", async (req, res) => {
 
 /**
  * POST /api/payments/:id/checkout
- * → { mode: "midtrans", snapToken, redirectUrl }  buka redirectUrl dengan expo-web-browser
+ * → { mode: "midtrans", snapToken, redirectUrl }  buka redirectUrl di browser
  * → { mode: "mock" }                              panggil POST /payments/:id/pay
  */
 paymentsRouter.post("/:id/checkout", async (req, res) => {

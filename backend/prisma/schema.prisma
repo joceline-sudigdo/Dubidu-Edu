@@ -840,12 +840,12 @@ model DoobieMessage {
 //  PUSH NOTIFICATION, RESET PASSWORD, AI MATCHING
 // ----------------------------------------------------------------------------
 
-/// Expo push token per perangkat (satu user bisa login di beberapa HP).
+/// Alamat push Firebase per perangkat (satu user bisa login di beberapa HP).
 model DeviceToken {
   id         String   @id @default(cuid())
   userId     String
   user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  token      String   @unique // "ExponentPushToken[xxxx]"
+  token      String   @unique // Firebase Installation ID (FID)
   platform   String? // "ios" | "android"
   createdAt  DateTime @default(now())
   lastUsedAt DateTime @default(now())

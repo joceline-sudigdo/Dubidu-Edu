@@ -59,7 +59,7 @@ export const config = {
     return Number(env("MANUAL_PAYMENT_EXPIRY_MINUTES") ?? 120);
   },
   get appScheme() {
-    return env("APP_SCHEME") ?? "dubidu"; // = "scheme" di app.json frontend
+    return env("APP_SCHEME") ?? "dubidu"; // sama dengan skema tautan di aplikasi (AndroidManifest.xml & Info.plist)
   },
 
   // --- Email (lupa password) ---
@@ -79,7 +79,7 @@ export const config = {
   },
 
   // --- Push notification ---
-  get expoAccessToken() {
-    return env("EXPO_ACCESS_TOKEN"); // opsional, hanya jika "enhanced push security" aktif
+  get firebaseServiceAccount() {
+    return env("FIREBASE_SERVICE_ACCOUNT"); // kosong = push nonaktif, notifikasi tetap tersimpan
   },
 };

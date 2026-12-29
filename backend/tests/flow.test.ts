@@ -606,12 +606,12 @@ describe("DUBIDU API", () => {
     assert.equal(reused.status, 400); // kode sekali pakai
   });
 
-  it("Expo push: daftar & hapus token perangkat", async () => {
+  it("Push: daftar & hapus token perangkat", async () => {
     const bad = await api("/auth/devices", { token: parentToken, body: { token: "bukan-token" } });
     assert.equal(bad.status, 400);
-    const ok = await api("/auth/devices", { token: parentToken, body: { token: `ExponentPushToken[tes${stamp}]`, platform: "android" } });
+    const ok = await api("/auth/devices", { token: parentToken, body: { token: `${`tes${stamp}`.padEnd(22, "x")}`, platform: "android" } });
     assert.equal(ok.status, 201);
-    const del = await api("/auth/devices", { method: "DELETE", token: parentToken, body: { token: `ExponentPushToken[tes${stamp}]` } });
+    const del = await api("/auth/devices", { method: "DELETE", token: parentToken, body: { token: `${`tes${stamp}`.padEnd(22, "x")}` } });
     assert.equal(del.status, 204);
   });
 

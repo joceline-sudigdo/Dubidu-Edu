@@ -4,6 +4,11 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// push notification; tanpa berkas ini aplikasi tetap bisa dibangun, hanya push-nya nonaktif
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
 android {
     namespace = "id.dubidu.app"
     compileSdk = flutter.compileSdkVersion

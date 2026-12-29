@@ -1,7 +1,6 @@
-import { Expo, type ExpoPushMessage } from "expo-server-sdk";
-
-import { config } from "../config.js";
 import { prisma, type NotificationCategory } from "../db.js";
+import { inBackground } from "./background.js";
+import { pushToDevices } from "./push.js";
 import { emitToUser } from "./realtime.js";
 import { allowsPush, readSettings } from "./settings.js";
 
@@ -25,12 +24,6 @@ const ANDROID_CHANNEL: Record<NotificationCategory, string> = {
   LAINNYA: "default",
 };
 
-let expo: Expo | null = null;
-function expoClient() {
-  expo ??= new Expo({ accessToken: config.expoAccessToken });
-  return expo;
-}
-
 /**
  * Simpan notifikasi ke database, kirim realtime (Socket.IO), dan push ke semua HP user.
  * `push: false` = hanya tersimpan (mis. chat yang dibisukan). Push juga mengikuti preferensi di Pengaturan.
@@ -38,7 +31,7 @@ function expoClient() {
 export async function notify(input: NotifyInput, opts: { push?: boolean } = {}) {
   const notification = await prisma.notification.create({ data: input });
   emitToUser(input.userId, "notification:new", notification);
-  if (opts.push !== false) void sendPush(input).catch((err) => console.error("Push gagal:", err));
+  if (opts.push !== false) inBackground(sendPush(input), "Push");
   return notification;
 }
 
@@ -48,7 +41,7 @@ export async function notifyAdmins(input: Omit<NotifyInput, "userId">) {
   await Promise.all(admins.map((a) => notify({ ...input, userId: a.id })));
 }
 
-/** Kirim push lewat Expo Push Service. Token yang sudah tidak valid otomatis dihapus. */
+/** Kirim push lewat Firebase Cloud Messaging. Perangkat yang sudah tidak terdaftar otomatis dihapus. */
 export async function sendPush(input: NotifyInput) {
   const [devices, user] = await Promise.all([
     prisma.deviceToken.findMany({ where: { userId: input.userId } }),
@@ -57,26 +50,15 @@ export async function sendPush(input: NotifyInput) {
   if (devices.length === 0) return;
   if (!allowsPush(readSettings(user?.settings), input.category)) return;
 
-  const unread = await prisma.notification.count({ where: { userId: input.userId, readAt: null } });
-  const messages: ExpoPushMessage[] = devices
-    .filter((d) => Expo.isExpoPushToken(d.token))
-    .map((d) => ({
-      to: d.token,
+  const expired = await pushToDevices(
+    devices.map((device) => device.token),
+    {
       title: input.title,
       body: input.body,
-      sound: "default",
-      badge: unread,
-      channelId: ANDROID_CHANNEL[input.category],
-      data: { link: input.link, category: input.category },
-    }));
-
-  const client = expoClient();
-  for (const chunk of client.chunkPushNotifications(messages)) {
-    const tickets = await client.sendPushNotificationsAsync(chunk);
-    for (const [i, ticket] of tickets.entries()) {
-      if (ticket.status === "error" && ticket.details?.error === "DeviceNotRegistered") {
-        await prisma.deviceToken.deleteMany({ where: { token: chunk[i]!.to as string } });
-      }
-    }
-  }
+      channel: ANDROID_CHANNEL[input.category],
+      badge: await prisma.notification.count({ where: { userId: input.userId, readAt: null } }),
+      data: { category: input.category, ...(input.link ? { link: input.link } : {}) },
+    },
+  );
+  if (expired.length > 0) await prisma.deviceToken.deleteMany({ where: { token: { in: expired } } });
 }
